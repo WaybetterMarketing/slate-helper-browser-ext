@@ -44,6 +44,32 @@ const openSource = (value) => {
   return { cm, editor };
 };
 
+const FORMATTED = '<div>\n  <p>x</p>\n  <p>y</p>\n</div>\n';
+const ON_SAVE = { ...PRETTIER, 'source-format.onSave': true };
+
+/**
+ * A Slate dialog around a CKEditor's source view, with Slate's Save button
+ * (Slate's onclick attribute, which is how the feature knows it, with a
+ * handler that records the code it saves instead) and editor-keep-open's Save
+ * & Close, which clicks Save.
+ */
+const openDialog = (value, mode = 'source') => {
+  const { cm, editor } = openSource(value);
+  editor.mode = mode;
+  const host = document.createElement('div');
+  host.className = 'dialog_host';
+  host.innerHTML = '<form></form><div class="action">'
+    + '<button type="button" class="slate-helper-save-close">Save &amp; Close</button> '
+    + '<button type="button" onclick="FW.Lazy.Commit(this, { cmd: \'save\' });">Save</button></div>';
+  document.body.append(host);
+  host.querySelector('form').append(editor.container.$);
+  const [saveClose, save] = host.querySelectorAll('button');
+  saveClose.addEventListener('click', () => save.click());
+  const saved = [];
+  save.onclick = () => saved.push(cm.getValue());
+  return { cm, save, saveClose, saved };
+};
+
 describe('source-format', () => {
   it("doesn't use Prettier unless its option is on", async () => {
     const loads = [];
@@ -185,5 +211,43 @@ describe('source-format', () => {
     await vi.waitFor(() => expect(cm.getWrapperElement().querySelector('.slate-helper-format-notice')).not.toBeNull());
     expect(cm.getWrapperElement().querySelector('.slate-helper-format-notice').textContent).toContain('trailingComma');
     expect(cm.getValue()).toBe(value);
+  });
+
+  it('with onSave, formats the source view and then saves it', async () => {
+    await boot(ON_SAVE);
+    provideFormatTools();
+    const { cm, save, saved } = openDialog('<div><p>x</p><p>y</p></div>');
+    save.click();
+    save.click(); // a second click while Prettier runs is the same save
+    await vi.waitFor(() => expect(saved).toEqual([FORMATTED]));
+    await sleep(20);
+    expect(saved).toHaveLength(1);
+    cm.undo();
+    expect(cm.getValue()).toBe('<div><p>x</p><p>y</p></div>');
+  });
+
+  it('with onSave, formats before Save & Close too, and saves once', async () => {
+    await boot(ON_SAVE);
+    provideFormatTools();
+    const { saveClose, saved } = openDialog('<div><p>x</p><p>y</p></div>');
+    saveClose.click();
+    await vi.waitFor(() => expect(saved).toEqual([FORMATTED]));
+  });
+
+  it("with onSave, saves the code as it was, and says why, when Prettier can't format it", async () => {
+    await boot(ON_SAVE);
+    provideFormatTools();
+    const { cm, save, saved } = openDialog('<p>{% if x %}</p>');
+    save.click();
+    await vi.waitFor(() => expect(saved).toEqual(['<p>{% if x %}</p>']));
+    expect(cm.getWrapperElement().querySelector('.slate-helper-format-notice').textContent).toContain('Saved without formatting');
+  });
+
+  it("with onSave, saves right away when the editor isn't in the source view", async () => {
+    await boot(ON_SAVE);
+    provideFormatTools();
+    const { save, saved } = openDialog('<div><p>x</p><p>y</p></div>', 'wysiwyg');
+    save.click();
+    expect(saved).toEqual(['<div><p>x</p><p>y</p></div>']);
   });
 });

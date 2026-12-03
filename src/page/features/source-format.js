@@ -17,7 +17,9 @@
 // format the code, Format falls back to Slate's tidying.
 //
 // With onOpen on as well (off by default), the source view is formatted with
-// Prettier each time it opens (formatOnOpen).
+// Prettier each time it opens (formatOnOpen). With onSave, Save in a dialog
+// whose editor is in the source view formats with Prettier first, then saves
+// (formatOnSave).
 (() => {
   const SHP = window.SlateHelperPage;
   const BUTTON_CLASS = 'slate-helper-format';
@@ -271,6 +273,82 @@
     }
   };
 
+  // Slate's Save onclick (FW.Lazy.Commit with cmd 'save', not Save as Copy),
+  // or editor-keep-open's Save & Close, which clicks Save itself.
+  const isSaveButton = (button) => button.classList.contains('slate-helper-save-close')
+    || /FW\.Lazy\.Commit\(this,\s*\{\s*cmd:\s*'save'\s*[,}]/.test(button.getAttribute('onclick') || '');
+
+  // Prettier that hasn't loaded or answered by now isn't coming: save as is.
+  const SAVE_FORMAT_TIMEOUT = 10000;
+
+  /**
+   * The onSave option: format each source view in the dialog with Prettier
+   * before its Save runs. Quiet unless it can't; then that editor is saved as
+   * it was and a notice says why. Never stops the save.
+   */
+  const formatForSave = (cms) => Promise.all(cms.map(async (cm) => {
+    const text = cm.getValue();
+    const generation = cm.changeGeneration();
+    let result;
+    try {
+      const timeout = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('Prettier took too long to load')), SAVE_FORMAT_TIMEOUT);
+      });
+      result = await Promise.race([prettierFormat(text, cm.indexFromPos(cm.getCursor()), parserFor(cm)), timeout]);
+    } catch (e) {
+      SHP.log('format on save: Prettier failed', e);
+      if (cm.getWrapperElement().isConnected) {
+        notice(cm, e instanceof ConfigError
+          ? `Saved without formatting: check the Prettier config in Slate Helper's popup. ${e.message}`
+          : `Saved without formatting: ${e.message}.`);
+      }
+      return;
+    }
+    if (!cm.getWrapperElement().isConnected || !cm.isClean(generation) || result.text === text) return;
+    const { top } = cm.getScrollInfo();
+    cm.operation(() => {
+      cm.replaceRange(result.text, { line: 0, ch: 0 }, { line: cm.lastLine() }, '+format');
+      cm.setCursor(cm.posFromIndex(result.cursor));
+      cm.scrollTo(null, top);
+    });
+  }));
+
+  // A Save waiting for Prettier (another click meanwhile is the same save).
+  let saveFormatting = false;
+  // Set on window while that Save is clicked again (and Save & Close's own
+  // click on Save inside it), so it goes through to Slate. On window, not in
+  // here, so that no other copy of this listener holds it again.
+  const FORMATTED_SAVE = 'slateHelperFormattedSave';
+
+  // Runs before any other click handler (window, capture phase), including
+  // Slate's onclick and editor-keep-open's: holds a Save click in a dialog
+  // with a source view open, formats, then clicks the same button again.
+  const onSaveClick = (e) => {
+    if (window[FORMATTED_SAVE]) return;
+    const button = e.target.closest?.('.dialog_host .action button');
+    if (!button || !isSaveButton(button)) return;
+    const cms = [...button.closest('.dialog_host').querySelectorAll('.cke')]
+      .map((cke) => SHP.ckeditorFor(cke))
+      .filter((editor) => editor?.mode === 'source')
+      .map(codeMirrorOf)
+      .filter(Boolean);
+    if (!cms.length) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (saveFormatting) return;
+    saveFormatting = true;
+    formatForSave(cms).finally(() => {
+      saveFormatting = false;
+      if (!button.isConnected) return; // the dialog closed meanwhile
+      window[FORMATTED_SAVE] = true;
+      try {
+        button.click();
+      } finally {
+        window[FORMATTED_SAVE] = false;
+      }
+    });
+  };
+
   // A toolbar button after Find/Replace, with the other code-editing tools,
   // named for what it does: Prettier, when that option's on.
   const addButton = (editor) => {
@@ -289,11 +367,14 @@
   };
 
   SHP.registerFeature('source-format', () => {
-    const onOpen = SHP.option('source-format', 'prettier') && SHP.option('source-format', 'onOpen');
+    const prettier = SHP.option('source-format', 'prettier');
+    const onOpen = prettier && SHP.option('source-format', 'onOpen');
+    const onSave = prettier && SHP.option('source-format', 'onSave');
+    if (onSave) window.addEventListener('click', onSaveClick, true);
     SHP.onCKEditor((editor) => {
       addButton(editor);
-      // Load Prettier now, so it's there by the time the source view opens.
-      if (onOpen) SHP.load('format-tools');
+      // Load Prettier now, so it's there by the time it's needed.
+      if (onOpen || onSave) SHP.load('format-tools');
     });
     SHP.onCodeMirror((cm) => {
       const cke = cm.getWrapperElement().closest('.cke');

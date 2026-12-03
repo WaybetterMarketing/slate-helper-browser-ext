@@ -158,9 +158,13 @@
         false,
         { note: 'For working in the source view only. Slate re-formats the code its own way the next time the editor opens, so Prettier\'s layout isn\'t kept.' },
       ),
-      opt('onOpen', 'Also format with Prettier every time the source view opens', false, {
+      opt('onOpen', 'Format with Prettier on source editor open', false, {
         requires: 'prettier',
         note: 'Skipped if you start typing before it\'s done, and Ctrl+Z undoes it.',
+      }),
+      opt('onSave', 'Format with Prettier on source editor save', false, {
+        requires: 'prettier',
+        note: 'If Prettier can\'t format the code, it\'s saved as it was and a notice says why.',
       }),
       text('prettierConfig', 'Prettier config (JSON, like .prettierrc)', {
         requires: 'prettier',
