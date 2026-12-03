@@ -24,8 +24,7 @@
   const NOTICE_CLASS = 'slate-helper-format-notice';
 
   // Prettier options. The person's config (the prettierConfig option, JSON the
-  // popup has checked) goes over these; parser, plugins and cursorOffset are
-  // always ours.
+  // popup has checked) goes over these; parser and plugins are always ours.
   const CONFIG = {
     printWidth: 120,
     tabWidth: SHP.INDENT.length,
@@ -67,26 +66,48 @@
   const liquidKind = (tag) => (tag.startsWith('{{') ? '{{' : tag.match(/^\{%-?\s*(\w*)/)[1]);
 
   /**
-   * Put the input's Liquid tags back into Prettier's output, in order, and move
-   * cursor (an offset in output) to match. null when the tags don't line up
-   * one to one, which would mean Prettier changed more than layout.
+   * Put the input's Liquid tags back into Prettier's output, in order. null
+   * when the tags don't line up one to one, which would mean Prettier changed
+   * more than layout.
    */
-  const restoreLiquid = (input, output, cursor) => {
+  const restoreLiquid = (input, output) => {
     const before = [...input.matchAll(LIQUID)];
     const after = [...output.matchAll(LIQUID)];
     if (before.length !== after.length) return null;
     if (before.some((m, i) => liquidKind(m[0]) !== liquidKind(after[i][0]))) return null;
     let text = '';
     let last = 0;
-    let moved = cursor;
     after.forEach((m, i) => {
-      const original = before[i][0];
-      text += output.slice(last, m.index) + original;
+      text += output.slice(last, m.index) + before[i][0];
       last = m.index + m[0].length;
-      if (last <= cursor) moved += original.length - m[0].length;
-      else if (m.index < cursor) moved = text.length - original.length; // cursor was inside the tag
     });
-    return { text: text + output.slice(last), cursor: moved };
+    return text + output.slice(last);
+  };
+
+  // What formatting adds and removes: whitespace, and the semicolons and
+  // commas Prettier puts in or takes out of CSS and JavaScript.
+  const LAYOUT = /[\s;,]/;
+
+  /**
+   * Where cursor (an offset in input) lands in output: after as many
+   * characters that aren't LAYOUT as came before it. That's the same spot, or
+   * close to it where Prettier changed more (parentheses around an arrow
+   * function's argument, say). Not Prettier's own cursorOffset: that diffs the
+   * text of the node the cursor is in, character by character, which is
+   * quadratic. With the cursor in an <html> around everything, a 50,000
+   * character page took 30 seconds and froze the tab.
+   */
+  const mapCursor = (input, output, cursor) => {
+    let wanted = 0;
+    for (let i = 0; i < cursor; i += 1) if (!LAYOUT.test(input[i])) wanted += 1;
+    if (!wanted) return 0;
+    for (let i = 0; i < output.length; i += 1) {
+      if (!LAYOUT.test(output[i])) {
+        wanted -= 1;
+        if (!wanted) return i + 1;
+      }
+    }
+    return output.length;
   };
 
   /**
@@ -97,19 +118,20 @@
   const prettierFormat = async (text, cursor, parser) => {
     const options = prettierOptions();
     const { prettier, plugins } = await SHP.load('format-tools');
-    let result;
+    let formatted;
     try {
-      result = await prettier.formatWithCursor(text, { ...options, parser, plugins, cursorOffset: cursor });
+      formatted = await prettier.format(text, { ...options, parser, plugins });
     } catch (e) {
       const line = e.loc?.start?.line;
       const message = String(e.message || e).split('\n')[0].replace(/\s*\(\d+:\d+\)$/, '');
       if (PRETTIER_OPTION_ERROR.test(message)) throw new ConfigError(message);
       throw new Error(line ? `${message} (line ${line})` : message);
     }
-    if (parser !== 'liquid-html') return { text: result.formatted, cursor: result.cursorOffset };
-    const restored = restoreLiquid(text, result.formatted, result.cursorOffset);
-    if (!restored) throw new Error('it would have changed the Liquid tags (is an {% if %} or {% for %} not closed?)');
-    return restored;
+    if (parser === 'liquid-html') {
+      formatted = restoreLiquid(text, formatted);
+      if (formatted == null) throw new Error('it would have changed the Liquid tags (is an {% if %} or {% for %} not closed?)');
+    }
+    return { text: formatted, cursor: mapCursor(text, formatted, cursor) };
   };
 
   /** A short message in the editor's corner that goes away by itself. */

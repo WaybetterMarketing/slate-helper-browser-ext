@@ -85,8 +85,20 @@ describe('source-format', () => {
       '</script>',
       '',
     ].join('\n'));
-    // Prettier tracks the cursor by node: it stays on its line, not always on its character.
-    expect(cm.getLine(cm.getCursor().line)).toContain('>Go<');
+    const cursor = cm.getCursor();
+    expect(cm.getLine(cursor.line).slice(cursor.ch)).toBe('Go</a>');
+  });
+
+  it('with Prettier, formats a long page with the cursor at the top quickly', async () => {
+    // Prettier's own cursor tracking diffs the node the cursor is in character
+    // by character: with the cursor in an <html> around everything, a page
+    // like this took seconds, and a real 50,000 character one 30.
+    const rows = Array.from({ length: 300 }, (_, i) => `<tr><td class="c${i}">Row {{row-${i}}}</td><td><a href="/x?i=${i}">Go</a></td></tr>`);
+    const value = `‸<html><body><table>${rows.join('')}</table></body></html>`;
+    const start = Date.now();
+    const cm = await formatted(value);
+    expect(Date.now() - start).toBeLessThan(2000);
+    expect(cm.getCursor()).toEqual(expect.objectContaining({ line: 0, ch: 0 }));
   });
 
   it('with Prettier, is one undo step', async () => {
