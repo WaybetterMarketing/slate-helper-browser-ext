@@ -138,7 +138,9 @@ Notes:
 
 ### Toolbar buttons and line wrapping
 
-Format and Wrap are text buttons in the CKEditor toolbar made by `SHP.addToolbarButton` (`cm-utils.js`): a copy of CKEditor's own Source button with its label swapped, greyed out outside the source view. Wrap goes after Format, Format after Find/Replace.
+Format, Wrap, Email and Phone are text buttons in the CKEditor toolbar made by `SHP.addToolbarButton` (`cm-utils.js`): a copy of CKEditor's own Source button with its label swapped, greyed out outside the source view and while its `isEnabled()` says no (a feature calls `SHP.updateToolbarButton(button)` when that may have changed). Phone goes after Email, Email after Wrap, Wrap after Format, Format after Find/Replace. `SHP.cm.notice(cm, message)` shows a short message in the editor's corner for a few seconds.
+
+Email and Phone (`source-contact-links`, an option each) are greyed out until something is selected (rechecked on CodeMirror's `cursorActivity`). In each selection they wrap only the email addresses or phone numbers found, in `<a href="mailto:…">` / `<a href="tel:…">`, and only in body text: a match must have `SHP.cm.context` `'text'` at its start and no unclosed `<a` before it in the document, and matches inside Liquid are dropped. Phone numbers are North American ((555) 123-4567, 1-555…, +1 …) or start with +; the href is `+` and the digits, with +1 added to 10-digit numbers, and an extension (x12, ext. 12) becomes `;ext=12`. With no match, a `{{ }}` output is linked as written: the ones whose text names the kind (email / phone, tel, mobile, cell), else the only one selected. With nothing to link, a notice says why.
 
 `SHP.lineWrap` holds the line-wrapping choice for every source view on the page. `source-no-wrap` ("Don't wrap long lines", off by default) sets it when the page loads; the Wrap button (`source-wrap-button`, on by default) flips it, applies it to every open CodeMirror and the ones opened later, and saves it as `source-no-wrap` (see Two worlds). Until either sets it, editors keep Slate's own setting, which wraps. The button shows CKEditor's pressed look (`cke_button_on`, `aria-pressed`) while lines wrap.
 

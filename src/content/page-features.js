@@ -220,6 +220,18 @@
   });
 
   page({
+    id: 'source-contact-links',
+    group: 'Editing',
+    subgroup: 'Tools',
+    name: 'Email and Phone link buttons',
+    description: 'Email and Phone buttons in the editor toolbar link the email addresses or phone numbers in the selected text (mailto: / tel:), leaving the rest of the selection as it was. Phone links get +1 for 10-digit numbers. A selected {{ }} output, like {{ counselor.email }}, is linked as written.',
+    options: [
+      opt('email', 'Email button'),
+      opt('phone', 'Phone button'),
+    ],
+  });
+
+  page({
     id: 'source-lint',
     group: 'Editing',
     subgroup: 'Checks',

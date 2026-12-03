@@ -140,7 +140,7 @@ describe('source-format', () => {
     const cm = setupEditor(['source-format'], value, PRETTIER);
     provideFormatTools();
     press(cm, 'Shift-Alt-F');
-    await vi.waitFor(() => expect(cm.getWrapperElement().querySelector('.slate-helper-format-notice')).not.toBeNull());
+    await vi.waitFor(() => expect(cm.getWrapperElement().querySelector('.slate-helper-notice')).not.toBeNull());
     expect(cm.getValue()).toBe(value);
   });
 
@@ -208,8 +208,8 @@ describe('source-format', () => {
     const cm = setupEditor(['source-format'], value, { ...PRETTIER, 'source-format.prettierConfig': '{ "trailingComma": "sometimes" }' });
     provideFormatTools();
     press(cm, 'Shift-Alt-F');
-    await vi.waitFor(() => expect(cm.getWrapperElement().querySelector('.slate-helper-format-notice')).not.toBeNull());
-    expect(cm.getWrapperElement().querySelector('.slate-helper-format-notice').textContent).toContain('trailingComma');
+    await vi.waitFor(() => expect(cm.getWrapperElement().querySelector('.slate-helper-notice')).not.toBeNull());
+    expect(cm.getWrapperElement().querySelector('.slate-helper-notice').textContent).toContain('trailingComma');
     expect(cm.getValue()).toBe(value);
   });
 
@@ -240,7 +240,7 @@ describe('source-format', () => {
     const { cm, save, saved } = openDialog('<p>{% if x %}</p>');
     save.click();
     await vi.waitFor(() => expect(saved).toEqual(['<p>{% if x %}</p>']));
-    expect(cm.getWrapperElement().querySelector('.slate-helper-format-notice').textContent).toContain('Saved without formatting');
+    expect(cm.getWrapperElement().querySelector('.slate-helper-notice').textContent).toContain('Saved without formatting');
   });
 
   it("with onSave, saves right away when the editor isn't in the source view", async () => {

@@ -23,7 +23,6 @@
 (() => {
   const SHP = window.SlateHelperPage;
   const BUTTON_CLASS = 'slate-helper-format';
-  const NOTICE_CLASS = 'slate-helper-format-notice';
 
   // Prettier options. The person's config (the prettierConfig option, JSON the
   // popup has checked) goes over these; parser and plugins are always ours.
@@ -136,23 +135,7 @@
     return { text: formatted, cursor: mapCursor(text, formatted, cursor) };
   };
 
-  /** A short message in the editor's corner that goes away by itself. */
-  const notice = (cm, message) => {
-    SHP.injectStyle('format-notice', `
-      .${NOTICE_CLASS} {
-        position: absolute; right: 8px; bottom: 8px; z-index: 10; max-width: 70%;
-        padding: 4px 8px; border-radius: 4px; background: #333; color: #fff;
-        font: 12px/1.4 system-ui, sans-serif; pointer-events: none;
-      }
-    `);
-    const wrapper = cm.getWrapperElement();
-    wrapper.querySelector(`.${NOTICE_CLASS}`)?.remove();
-    const el = document.createElement('div');
-    el.className = NOTICE_CLASS;
-    el.textContent = message;
-    wrapper.appendChild(el);
-    setTimeout(() => el.remove(), 6000);
-  };
+  const notice = (cm, message) => SHP.cm.notice(cm, message);
 
   const modeSwitch = (editor, mode) => new Promise((resolve) => editor.setMode(mode, resolve));
   const codeMirrorOf = (editor) => editor.container.$.querySelector('.CodeMirror')?.CodeMirror;

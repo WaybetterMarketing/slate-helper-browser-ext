@@ -493,10 +493,30 @@
     return SHP.cm.js;
   });
 
+  /** A short message in the editor's corner that goes away by itself. */
+  const NOTICE_CLASS = 'slate-helper-notice';
+  const notice = (cm, message) => {
+    SHP.injectStyle('notice', `
+      .${NOTICE_CLASS} {
+        position: absolute; right: 8px; bottom: 8px; z-index: 10; max-width: 70%;
+        padding: 4px 8px; border-radius: 4px; background: #333; color: #fff;
+        font: 12px/1.4 system-ui, sans-serif; pointer-events: none;
+      }
+    `);
+    const wrapper = cm.getWrapperElement();
+    wrapper.querySelector(`.${NOTICE_CLASS}`)?.remove();
+    const el = document.createElement('div');
+    el.className = NOTICE_CLASS;
+    el.textContent = message;
+    wrapper.appendChild(el);
+    setTimeout(() => el.remove(), 6000);
+  };
+
   SHP.cm = {
     leadingWhitespace, context,
     liquidSpans, maskLiquid, regions, embed,
     markdown, escapeHtml, docsHtml, docsSettings, showTooltip, hideTooltip, onHover,
+    notice,
     tools: null, loadTools,
     js: null, loadJsTools, jsDocs,
   };
@@ -519,10 +539,14 @@
   /**
    * A text button in a CKEditor's toolbar, cloned from its own Source button
    * so it matches, placed after the first of `after` (selectors) that exists,
-   * else after Source. Greyed out outside the source view. Returns the button,
-   * or null if the toolbar has no Source button or already has this one.
+   * else after Source. Greyed out outside the source view, and while
+   * isEnabled() says no (call SHP.updateToolbarButton(button) when that might
+   * have changed). Returns the button, or null if the toolbar has no Source
+   * button or already has this one.
    */
-  SHP.addToolbarButton = (editor, { className, label, ariaLabel = label, title, onClick, after = [] }) => {
+  const toolbarButtonUpdaters = new WeakMap();
+  SHP.updateToolbarButton = (button) => toolbarButtonUpdaters.get(button)?.();
+  SHP.addToolbarButton = (editor, { className, label, ariaLabel = label, title, onClick, after = [], isEnabled = () => true }) => {
     const root = editor.container.$;
     const source = root.querySelector('.cke_button__source');
     if (!source || root.querySelector(`.${className}`)) return null;
@@ -541,9 +565,10 @@
       text.style.display = 'inline';
       text.style.paddingLeft = '0';
     }
+    const enabled = () => editor.mode === 'source' && isEnabled();
     button.addEventListener('click', (e) => {
       e.preventDefault();
-      if (editor.mode === 'source') onClick(e);
+      if (enabled()) onClick(e);
     });
     const anchor = after.map((s) => root.querySelector(s)).find(Boolean) || source;
     anchor.after(button);
@@ -555,10 +580,11 @@
       a.cke_button.slate-helper-toolbar-button.cke_button_disabled { cursor: default; }
     `);
     const updateState = () => {
-      const enabled = editor.mode === 'source';
-      button.classList.toggle('cke_button_disabled', !enabled);
-      button.setAttribute('aria-disabled', String(!enabled));
+      const on = enabled();
+      button.classList.toggle('cke_button_disabled', !on);
+      button.setAttribute('aria-disabled', String(!on));
     };
+    toolbarButtonUpdaters.set(button, updateState);
     editor.on('mode', updateState);
     updateState();
     return button;

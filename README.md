@@ -75,6 +75,7 @@ In an editor's source view.
 | Triple-click selects element text | Selects an element's text without its tags, or an attribute's value without its quotes |
 | Don't wrap long lines | Off by default. Long lines stay on one row and the editor scrolls sideways instead |
 | Wrap button | A Wrap button in the editor toolbar turns line wrapping on and off, and saves your choice as "Don't wrap long lines" |
+| Email and Phone link buttons | Select text and click Email or Phone to link the email addresses or phone numbers in it (`mailto:` / `tel:`), leaving the rest as it was. Phone links get +1 for 10-digit numbers; numbers outside North America need a leading +. A selected `{{ }}` output, like `{{ counselor.email }}`, is linked as written. Options: show each button |
 | Lint | Underlines HTML tags that don't pair up, CSS errors and unknown properties, and JavaScript errors. Hover for details |
 | Check Liquid tags | Underlines `{% if %}`, `{% for %}` and other block tags with no end tag, and end tags with nothing to close |
 
