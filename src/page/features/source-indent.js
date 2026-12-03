@@ -7,6 +7,7 @@
 //    else inside a Liquid block, the new line keeps the block's indent
 //    (CodeMirror's own indenting only knows HTML, CSS and JS nesting), and
 //    typing a closing tag there doesn't pull its line back out of the block.
+//    Inside an HTML comment, the new line keeps the line's indent.
 //  - Pasted multi-line code is re-indented to line up with the cursor.
 //  - Typing a block tag no longer splits it onto three lines (Slate default).
 // Each is a separate option in the popup.
@@ -108,10 +109,28 @@
     return LIQUID_BLOCK.test(before) && /^\{%-?\s*end/.test(after);
   };
 
+  /** Whether pos is inside an HTML comment (<!-- not yet closed by -->). */
+  const inHtmlComment = (cm, pos) => {
+    if (SHP.cm.context(cm, pos) !== 'text') return false;
+    const before = cm.getRange({ line: 0, ch: 0 }, pos);
+    return before.lastIndexOf('<!--') > before.lastIndexOf('-->');
+  };
+
+  /** The indent of pos's line, or of the nearest line above that isn't blank. */
+  const lineIndent = (cm, pos) => {
+    let ref = pos.line;
+    while (ref > 0 && !cm.getLine(ref).trim()) ref--;
+    return indentOf(cm, ref);
+  };
+
   // CodeMirror's own Enter, then indented further if a Liquid block needs it.
+  // Inside an HTML comment CodeMirror's HTML indenting gives up and starts the
+  // new line at column 0, which the Liquid block's indent would then replace
+  // (a comment opened above an {% if %} made Enter after its {% endif %} jump
+  // back to the outer block's level): keep the line's own indent there instead.
   const enterInLiquid = (cm, cur) => {
     if (SHP.cm.context(cm, cur) === 'liquid') return window.CodeMirror.Pass;
-    const target = liquidIndent(cm, cur);
+    const target = inHtmlComment(cm, cur) ? lineIndent(cm, cur) : liquidIndent(cm, cur);
     if (target === null) return window.CodeMirror.Pass;
     cm.operation(() => {
       cm.execCommand('newlineAndIndent');

@@ -62,6 +62,22 @@ describe('source-indent', () => {
     expect(show(cm)).toBe('{% if x %}\n<p>a</p>\n‸');
   });
 
+  it('Enter inside an HTML comment keeps the line\'s indent', () => {
+    // CodeMirror starts a line in a comment at column 0, and the open {% if %}
+    // used to put it one level in from that block instead.
+    const cm = editor('{% if a %}\n  <div>\n    <div>\n      <!--\n      {% if b %}\n        x\n      {% endif %}‸\n    </div>\n  </div>\n{% endif %}');
+    press(cm, 'Enter');
+    expect(show(cm)).toBe('{% if a %}\n  <div>\n    <div>\n      <!--\n      {% if b %}\n        x\n      {% endif %}\n      ‸\n    </div>\n  </div>\n{% endif %}');
+
+    const noBlock = editor('<div>\n  <!--\n    note‸');
+    press(noBlock, 'Enter');
+    expect(show(noBlock)).toBe('<div>\n  <!--\n    note\n    ‸');
+
+    const closed = editor('{% if a %}\n  <div>\n    <!-- note -->‸');
+    press(closed, 'Enter');
+    expect(show(closed)).toBe('{% if a %}\n  <div>\n    <!-- note -->\n    ‸');
+  });
+
   it('Enter before a Liquid end tag lines it up with its block', () => {
     const cm = editor('<div>\n  {% if x %}\n    a‸{% endif %}\n</div>');
     press(cm, 'Enter');
