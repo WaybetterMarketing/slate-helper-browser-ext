@@ -136,6 +136,37 @@ Notes:
 
 `portal-insert-block` (isolated world) reuses Slate's own palette click instead of creating blocks itself. In the portal editor each column is a jQuery UI sortable `.part_rows_container`, and the palette is `.toolbox_container > .toolbox_element[data-clickable="1"]`. Clicking a palette item appends a placeholder `<div id="part_<timestamp>">` to the *first* container and opens the block's editor dialog, which refers to the placeholder by id. The feature clicks the real palette item, moves the new placeholder into the hovered gap, and leaves the rest to Slate: when the block is saved Slate renders it in place of the placeholder and posts `save_part_order` with the page's order, so the position sticks (checked on a live portal). Cancel removes the placeholder as usual. Gaps are computed per container, so layouts with several columns work the same way. The menu is a fresh copy of the palette each time it opens, so it shows whatever block types that editor offers.
 
+### Enter indentation
+
+`source-indent`'s Enter doesn't use CodeMirror's `newlineAndIndent`. CodeMirror's modes got Slate's code wrong in several ways, found by pressing Enter on every line of thousands of generated documents (`.claude/playground/enter-fuzz.js`, below):
+
+- They add `indentUnit` (2) to a tab-indented parent, landing between levels in Slate's own tab-indented formatting.
+- They line attributes up under the first one, not one level in as Prettier does.
+- They count both opening tags in `{% if %}<div a>{% else %}<div b>{% endif %}`.
+- They lose track of JavaScript after `'{{ x }}'` in a string (the multiplexed Liquid mode ends the string early), putting every later line about 12 columns too deep.
+
+So `enterIndent` works the new line's indent out from the line Enter is pressed on, the way VS Code does:
+
+- Start from that line's indent (the nearest non-blank line above for a blank line).
+- Go one level in if the line leaves something open: a tag, a Liquid block, a bracket in CSS or JavaScript, or a tag whose attributes continue on the next line. Several things open still count as one level, as in Prettier's `foo(function () {`.
+- Go one level out if the line closes, after other text, something it didn't open (`text</p>`).
+- Go one level out again if the text moving to the new line starts with a closer (`</`, `>` ending a tag, `}`, `)` or `]`).
+
+`lineChange` reads the line as events. In HTML these are tags, Liquid tags and other text, with quoted attribute values and Liquid inside tags skipped, so `title="a > b"` doesn't end a tag. Inside `<style>` and `<script>` (`SHP.cm.regions`) they're brackets outside strings and comments, read from a copy with Liquid masked (`SHP.cm.maskLiquid`), plus the Liquid tags. A line that starts inside a tag (CodeMirror's xml state at the line start has a `tagName`) has its attributes skipped up to the `>`, which opens the element unless it's void or `/>`. After `{% else %}`, `{% elsif %}` or `{% when %}` on the same line as its block's start, that block's other tags aren't counted. When a block ends on the line, a tag its first branch opened stays open.
+
+Some cases don't use these rules:
+
+- Enter before a line's text moves the text down where it was.
+- Inside an unclosed `<!--`, the line's indent is kept.
+- Liquid end and branch tags moving down line up with their block (`openBlock`): an end tag with the opening tag, `{% else %}` / `{% elsif %}` with the latest branch, and `{% when %}` with the latest `when`, or one level inside `{% case %}` for the first.
+- Enter between a pair (`<div>‸</div>`, `{‸}`, a Liquid block and its end) splits it onto three lines, as before.
+
+A level is a tab where the reference line's indent contains one, otherwise 2 spaces, and the new line is written in the same style. Inside `{{ }}` / `{% %}` Enter is left to CodeMirror.
+
+`<script type="application/ld+json">` and other non-JavaScript scripts are read as HTML, so braces in them don't indent. `</div><div>` on one line counts as opening one `<div>`, and a `<div>` inside a `<p>` indents like any tag (CodeMirror closed the `<p>`, as browsers do).
+
+To check changes to these rules, open the playground with `?only=source-indent,source-autoclose,source-autocomplete` and load `/.claude/playground/enter-fuzz.js` with a `<script>` tag. `enterFuzz.start()` runs about 3,900 documents in the background, about 15 minutes. They cover each construct alone, every construct nested in every other (with spaces and with tabs), every pair one after another, and random mixes, plus blank lines and Enter mid-line. Read the result with `enterFuzz.status()` and `enterFuzz.report()`. It uses Prettier's layout as the expected indent.
+
 ### Toolbar buttons and line wrapping
 
 Format, Wrap, Email and Phone are text buttons in the CKEditor toolbar made by `SHP.addToolbarButton` (`cm-utils.js`): a copy of CKEditor's own Source button with its label swapped, greyed out outside the source view and while its `isEnabled()` says no (a feature calls `SHP.updateToolbarButton(button)` when that may have changed). Phone goes after Email, Email after Wrap, Wrap after Format, Format after Find/Replace. `SHP.cm.notice(cm, message)` shows a short message in the editor's corner for a few seconds.

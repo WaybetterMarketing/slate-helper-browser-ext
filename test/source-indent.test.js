@@ -78,6 +78,64 @@ describe('source-indent', () => {
     expect(show(closed)).toBe('{% if a %}\n  <div>\n    <!-- note -->\n    ‸');
   });
 
+  it('Enter in tab-indented code indents with tabs, a whole tab per level', () => {
+    // Slate's own formatting indents with tabs; CodeMirror added 2 spaces to
+    // the parent's tab, landing between levels.
+    const after = (value) => {
+      const cm = editor(value);
+      press(cm, 'Enter');
+      return show(cm).split('\n').find((l) => l.includes('‸'));
+    };
+    expect(after('<div>\n\t<div>‸\n\t</div>\n</div>')).toBe('\t\t‸');
+    expect(after('<div>\n\t<div>\n\t\t<p>a</p>‸\n\t</div>\n</div>')).toBe('\t\t‸');
+    expect(after('<div>\n\t<div>\n\t</div>‸\n</div>')).toBe('\t‸');
+    expect(after('<div>\n\t<div>‸</div>\n</div>')).toBe('\t\t‸'); // between the pair
+  });
+
+  it('Enter in a tag with one attribute per line indents them one level, and > back at the tag', () => {
+    const cm = editor('<div>\n  <a‸\n</div>');
+    press(cm, 'Enter');
+    expect(show(cm)).toBe('<div>\n  <a\n    ‸\n</div>');
+
+    const attr = editor('<a\n  class="x"‸\n>');
+    press(attr, 'Enter');
+    expect(show(attr)).toBe('<a\n  class="x"\n  ‸\n>');
+
+    const close = editor('<a\n  class="x"‸>Go</a>');
+    press(close, 'Enter');
+    expect(show(close)).toBe('<a\n  class="x"\n‸>Go</a>');
+
+    const content = editor('<a\n  class="x"\n>‸');
+    press(content, 'Enter');
+    expect(show(content)).toBe('<a\n  class="x"\n>\n  ‸');
+  });
+
+  it('Enter in a script after Liquid in a string keeps the script\'s indent', () => {
+    const cm = editor("<script>\n  function go() {\n    console.log('{{x}}');‸\n  }\n</script>");
+    press(cm, 'Enter');
+    expect(show(cm)).toBe("<script>\n  function go() {\n    console.log('{{x}}');\n    ‸\n  }\n</script>");
+
+    const callback = editor("<script>\n  $('.x').on('click', function () {‸\n</script>");
+    press(callback, 'Enter');
+    expect(show(callback)).toBe("<script>\n  $('.x').on('click', function () {\n    ‸\n</script>");
+  });
+
+  it('Enter before {% when %} keeps it inside its {% case %}', () => {
+    const first = editor('{% case x %}‸{% when 1 %}\n{% endcase %}');
+    press(first, 'Enter');
+    expect(show(first)).toBe('{% case x %}\n  ‸{% when 1 %}\n{% endcase %}');
+
+    const next = editor('{% case x %}\n  {% when 1 %}\n    a‸{% when 2 %}\n{% endcase %}');
+    press(next, 'Enter');
+    expect(show(next)).toBe('{% case x %}\n  {% when 1 %}\n    a\n  ‸{% when 2 %}\n{% endcase %}');
+  });
+
+  it('Enter after an opening tag picked by Liquid indents one level', () => {
+    const cm = editor('<div>\n  {% if a %}<div class="x">{% else %}<div class="y">{% endif %}‸\n  </div>\n</div>');
+    press(cm, 'Enter');
+    expect(show(cm)).toBe('<div>\n  {% if a %}<div class="x">{% else %}<div class="y">{% endif %}\n    ‸\n  </div>\n</div>');
+  });
+
   it('Enter before a Liquid end tag lines it up with its block', () => {
     const cm = editor('<div>\n  {% if x %}\n    a‸{% endif %}\n</div>');
     press(cm, 'Enter');
