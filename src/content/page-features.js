@@ -97,7 +97,7 @@
     name: 'Indentation',
     description: 'How Tab, Backspace, Enter and paste handle indentation.',
     options: [
-      opt('tab', 'Tab inserts 2 spaces (Shift+Tab outdents)'),
+      opt('tab', 'Tab inserts 2 spaces (Shift+Tab outdents); on a blank line it jumps to the right indent first'),
       opt('backspace', 'Backspace removes a whole indent level'),
       opt('enter', 'Enter indents inside tags and Liquid blocks'),
       opt('paste', 'Re-indent pasted code'),

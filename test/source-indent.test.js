@@ -13,6 +13,28 @@ describe('source-indent', () => {
     expect(show(cm2)).toBe('  ‸x');
   });
 
+  it('Tab on a blank line indented too little goes straight to the right indent', () => {
+    const cm = editor('<div>\n  <ul>\n    <li>\n‸\n    </li>\n  </ul>\n</div>');
+    press(cm, 'Tab');
+    expect(show(cm)).toBe('<div>\n  <ul>\n    <li>\n      ‸\n    </li>\n  </ul>\n</div>');
+    // There already: one more level, as usual.
+    press(cm, 'Tab');
+    expect(show(cm)).toBe('<div>\n  <ul>\n    <li>\n        ‸\n    </li>\n  </ul>\n</div>');
+
+    const partway = editor('{% if a %}\n  <div>\n  ‸\n  </div>\n{% endif %}');
+    press(partway, 'Tab');
+    expect(show(partway)).toBe('{% if a %}\n  <div>\n    ‸\n  </div>\n{% endif %}');
+
+    const tabs = editor('<div>\n\t<div>\n‸\n\t</div>\n</div>');
+    press(tabs, 'Tab');
+    expect(show(tabs)).toBe('<div>\n\t<div>\n\t\t‸\n\t</div>\n</div>');
+
+    // A line with text still gets one level.
+    const text = editor('<div>\n‸<p>a</p>\n</div>');
+    press(text, 'Tab');
+    expect(show(text)).toBe('<div>\n  ‸<p>a</p>\n</div>');
+  });
+
   it('Tab with a selection indents the lines', () => {
     const cm = editor('‸a\nb‸');
     press(cm, 'Tab');

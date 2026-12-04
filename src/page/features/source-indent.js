@@ -1,6 +1,7 @@
 // Source view indentation:
 //  - Tab inserts 2 spaces (Slate inserts a tab character shown 4 wide);
-//    with a selection it indents the selected lines. Shift-Tab outdents.
+//    with a selection it indents the selected lines. Shift-Tab outdents. On
+//    a blank line indented less than Enter would, Tab goes straight there.
 //  - Backspace in a line's leading spaces removes a whole indent level.
 //  - Enter between an opening and closing tag (or a Liquid block and its end
 //    tag) splits it onto three lines with the middle one indented. Anywhere
@@ -85,10 +86,24 @@
     return ref === block.line ? wanted : Math.min(wanted, indentOf(cm, ref));
   };
 
+  // On a blank line indented less than Enter would have put it (after
+  // deleting it back, say), Tab goes straight there, in tabs where the code
+  // uses them. Otherwise it inserts spaces to the next 2-column stop.
   const tab = (cm) => {
     if (cm.somethingSelected()) return cm.execCommand('indentMore');
-    const ch = cm.getCursor().ch;
-    cm.replaceSelection(' '.repeat(UNIT - (ch % UNIT)));
+    const cur = cm.getCursor();
+    const line = cm.getLine(cur.line);
+    if (!line.trim() && cm.listSelections().length === 1) {
+      const wanted = enterIndent(cm, cur);
+      if (columns(cm, line) < wanted.cols) {
+        const ws = whitespace(cm, wanted);
+        cm.replaceRange(ws, { line: cur.line, ch: 0 }, { line: cur.line, ch: line.length }, '+input');
+        cm.setCursor({ line: cur.line, ch: ws.length });
+        return undefined;
+      }
+    }
+    cm.replaceSelection(' '.repeat(UNIT - (cur.ch % UNIT)));
+    return undefined;
   };
 
   const backspace = (cm) => {

@@ -163,6 +163,8 @@ Some cases don't use these rules:
 
 A level is a tab where the reference line's indent contains one, otherwise 2 spaces, and the new line is written in the same style. Inside `{{ }}` / `{% %}` Enter is left to CodeMirror.
 
+Tab uses the same rules on a blank (or whitespace-only) line. If the line is indented less than `enterIndent` would put a new line there (worked out from the nearest non-blank line above), Tab re-indents it to that point in one press. At or past that point, and on lines with text, Tab inserts spaces to the next 2-column stop as before.
+
 `<script type="application/ld+json">` and other non-JavaScript scripts are read as HTML, so braces in them don't indent. `</div><div>` on one line counts as opening one `<div>`, and a `<div>` inside a `<p>` indents like any tag (CodeMirror closed the `<p>`, as browsers do).
 
 To check changes to these rules, open the playground with `?only=source-indent,source-autoclose,source-autocomplete` and load `/.claude/playground/enter-fuzz.js` with a `<script>` tag. `enterFuzz.start()` runs about 3,900 documents in the background, about 15 minutes. They cover each construct alone, every construct nested in every other (with spaces and with tabs), every pair one after another, and random mixes, plus blank lines and Enter mid-line. Read the result with `enterFuzz.status()` and `enterFuzz.report()`. It uses Prettier's layout as the expected indent.
