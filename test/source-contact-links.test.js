@@ -130,13 +130,10 @@ describe('source-contact-links', () => {
     expect(cm.getValue()).toBe('<p>{{ first }} at <a href="mailto:a@b.edu">a@b.edu</a></p>');
   });
 
-  it('goes after Wrap, Email then Phone, and each can be turned off', async () => {
+  it('goes after Wrap, Email then Phone', async () => {
     await open(['source-wrap-button', 'source-contact-links'], '');
     const labels = () => [...document.querySelectorAll('.cke_button_label')].map((l) => l.textContent);
     expect(labels()).toEqual(['Source', 'Wrap', 'Email', 'Phone']);
-
-    await open(['source-contact-links'], '', { options: { 'source-contact-links.email': false } });
-    expect(labels()).toEqual(['Source', 'Phone']);
   });
 
   it('does nothing outside the source view', async () => {

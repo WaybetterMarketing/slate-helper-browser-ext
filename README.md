@@ -60,24 +60,23 @@ Every feature starts on. Your settings sync with your browser profile.
 
 ### Editing
 
-In an editor's source view.
+In an editor's source view. The tab is split into Toolbar buttons, Coloring, Coding, and Checks & docs.
 
 | Feature | What it does |
 |---|---|
 | Find & replace | The Find and Replace toolbar buttons work in source view. Ctrl+F finds, Ctrl+H replaces |
 | Format button | Tidies the HTML from the toolbar or with Shift+Alt+F, without saving or closing. Option: format with Prettier instead (the button then reads Prettier), which also lays out Liquid blocks, CSS and JavaScript (for working in the source view only; Slate re-formats the next time the editor opens), with your own Prettier settings as JSON in the box below it, and optionally every time the source view opens or when you save from it |
+| Email and Phone link buttons | Select text and click Email or Phone to link the email addresses or phone numbers in it (`mailto:` / `tel:`), leaving the rest as it was. Phone links get +1 for 10-digit numbers; numbers outside North America need a leading +. A selected `{{ }}` output, like `{{ counselor.email }}`, is linked as written. |
+| Wrap button | A Wrap button in the editor toolbar turns line wrapping on and off, and saves your choice. Option: wrap long lines (on, like Slate); turn it off to keep long lines on one row and scroll sideways |
 | Highlight current element | Shades the element around the cursor, or the CSS rule inside `<style>`. Also shades the Liquid statement around the cursor (`{% if %}` to `{% endif %}`, or one `{{ }}` tag) light blue |
 | Color Liquid syntax | Colors the parts of `{{ }}` and `{% %}` tags (tag names, variables, filters, strings…) in shades of blue |
-| Hover docs | Hover an HTML tag or attribute, a CSS property or value, or a JavaScript name for its MDN docs (for JavaScript, also its signature or type). Arrows in the box show more or less detail |
 | Indentation | Tab inserts 2 spaces (on a blank line it jumps to the right indent first), Backspace removes an indent level, Enter indents inside tags, Liquid blocks, CSS and JavaScript (with tabs where the code uses tabs), and pastes re-indent |
 | Auto-close pairs | Typing `( [ { " '` adds the closing character. Quotes only close in tags, `<style>`, `<script>` and Liquid |
 | Autocomplete | Suggests HTML tags, attribute snippets, comments and entities (`&nbsp;`, `&mdash;`, …), Liquid keywords, filters and variables, CSS properties and values with their docs, CSS snippets (`@media`, `@font-face`, `!important`), JavaScript snippets (`() => {}`, ready handlers, `console.log`), and JavaScript names with their docs: your own variables, the DOM, jQuery and built-ins, members after `.`, and event names in `addEventListener('…')` |
 | Triple-click selects element text | Selects an element's text without its tags, or an attribute's value without its quotes |
-| Don't wrap long lines | Off by default. Long lines stay on one row and the editor scrolls sideways instead |
-| Wrap button | A Wrap button in the editor toolbar turns line wrapping on and off, and saves your choice as "Don't wrap long lines" |
-| Email and Phone link buttons | Select text and click Email or Phone to link the email addresses or phone numbers in it (`mailto:` / `tel:`), leaving the rest as it was. Phone links get +1 for 10-digit numbers; numbers outside North America need a leading +. A selected `{{ }}` output, like `{{ counselor.email }}`, is linked as written. Options: show each button |
 | Lint | Underlines HTML tags that don't pair up, CSS errors and unknown properties, and JavaScript errors. Hover for details |
 | Check Liquid tags | Underlines `{% if %}`, `{% for %}` and other block tags with no end tag, and end tags with nothing to close |
+| Hover docs | Hover an HTML tag or attribute, a CSS property or value, or a JavaScript name for its MDN docs (for JavaScript, also its signature or type). Arrows in the box show more or less detail |
 
 ### Utilities
 

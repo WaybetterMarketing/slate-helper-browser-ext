@@ -7,7 +7,6 @@
 // says email / phone. The buttons are greyed out until something's selected.
 (() => {
   const SHP = window.SlateHelperPage;
-  const ID = 'source-contact-links';
 
   const EMAIL = /(?<![\w.%+'-])[\w.%+'-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}(?![\w-])/g;
 
@@ -120,8 +119,7 @@
   const className = (id) => `slate-helper-${id}-link`;
 
   SHP.registerFeature('source-contact-links', () => {
-    const kinds = Object.keys(KINDS).filter((id) => SHP.option(ID, id));
-    if (!kinds.length) return;
+    const kinds = Object.keys(KINDS);
     SHP.onCKEditor((editor) => {
       let after = ['.slate-helper-wrap', '.slate-helper-format', '.cke_button__replace'];
       for (const id of kinds) {

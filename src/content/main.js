@@ -11,6 +11,14 @@
   });
 
   const settings = await SH.getSettings();
+  // Older versions had a "Don't wrap long lines" feature (source-no-wrap); it's
+  // now the Wrap button's "Wrap long lines" option, the other way round.
+  if ('source-no-wrap' in settings.features) {
+    const key = SH.optionKey('source-wrap-button', 'wrap');
+    if (settings.features['source-no-wrap'] === true && !(key in settings.features)) settings.features[key] = false;
+    delete settings.features['source-no-wrap'];
+    chrome.storage.sync.set({ features: settings.features }).catch(() => {});
+  }
   SH.debug = settings.debug;
 
   const host = location.hostname;
@@ -79,8 +87,11 @@
     const { features: saved } = await SH.getSettings();
     saved[key] = value;
     await chrome.storage.sync.set({ features: saved });
-    const info = features.find((f) => f.id === key);
-    if (info) info.enabled = value; // what the popup shows for this page
+    // What the popup shows for this page.
+    const [featureId, optionId] = key.split('.');
+    const info = features.find((f) => f.id === featureId);
+    const target = optionId ? info?.options.find((o) => o.id === optionId) : info;
+    if (target) target.enabled = value;
     SH.log('saved from the page', key, value);
   });
 

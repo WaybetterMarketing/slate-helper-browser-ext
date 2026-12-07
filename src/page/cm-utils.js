@@ -591,10 +591,10 @@
   };
 
   /**
-   * Line wrapping in source views: the "Don't wrap long lines" setting
-   * (source-no-wrap), which the Wrap button (source-wrap-button) changes as
-   * you go. noWrap is null until either says otherwise, leaving Slate's own
-   * setting (it wraps).
+   * Line wrapping in source views: the Wrap button's "Wrap long lines" option
+   * (source-wrap-button.wrap) sets it when the page loads, and the button
+   * changes it as you go. noWrap is null until either says otherwise, leaving
+   * Slate's own setting (it wraps).
    */
   const wrapListeners = [];
   let wrapWatching = false;

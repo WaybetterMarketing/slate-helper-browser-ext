@@ -102,18 +102,29 @@ describe('content entry point', () => {
     const state = await run({ features: { 'source-autocomplete': false } });
     const send = (detail) => document.dispatchEvent(new CustomEvent('slate-helper:set-setting', { detail }));
     send(JSON.stringify({ key: 'source-autocomplete', value: true }));
-    send(JSON.stringify({ key: 'source-no-wrap', value: 'yes' }));
+    send(JSON.stringify({ key: 'source-wrap-button.wrap', value: 'yes' }));
     send('not json');
     await sleep(0);
     expect(chrome.storage.sync.set).not.toHaveBeenCalled();
 
-    send(JSON.stringify({ key: 'source-no-wrap', value: true }));
+    send(JSON.stringify({ key: 'source-wrap-button.wrap', value: false }));
     // (Each run() above added a listener, so it may be saved more than once.)
     await vi.waitFor(() => expect(chrome.storage.sync.set).toHaveBeenCalled());
     for (const [arg] of chrome.storage.sync.set.mock.calls) {
-      expect(arg).toEqual({ features: { 'source-autocomplete': false, 'source-no-wrap': true } });
+      expect(arg).toEqual({ features: { 'source-autocomplete': false, 'source-wrap-button.wrap': false } });
     }
-    expect(state.features.find((f) => f.id === 'source-no-wrap').enabled).toBe(true); // what the popup shows
+    const wrap = state.features.find((f) => f.id === 'source-wrap-button').options.find((o) => o.id === 'wrap');
+    expect(wrap.enabled).toBe(false); // what the popup shows
+  });
+
+  it('turns an old "Don\'t wrap long lines" setting into the Wrap button\'s "Wrap long lines" option', async () => {
+    await run({ features: { 'source-no-wrap': true } });
+    expect(pageConfig().options['source-wrap-button.wrap']).toBe(false);
+    expect(chrome.storage.sync.set).toHaveBeenCalledWith({ features: { 'source-wrap-button.wrap': false } });
+
+    await run({ features: { 'source-no-wrap': false } });
+    expect(pageConfig().options['source-wrap-button.wrap']).toBe(true);
+    expect(chrome.storage.sync.set).toHaveBeenCalledWith({ features: {} });
   });
 
   it('does nothing on a site turned off in the popup', async () => {

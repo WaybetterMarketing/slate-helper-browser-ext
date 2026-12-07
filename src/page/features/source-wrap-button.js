@@ -1,17 +1,18 @@
 // Source view: a "Wrap" toolbar button that turns line wrapping on and off.
-// It changes every source view on the page, and saves the choice as the
-// "Don't wrap long lines" setting (source-no-wrap) for the next page you open:
-// the page asks the isolated world to save it (slate-helper:set-setting, which
-// main.js only accepts for that one setting).
+// Its "Wrap long lines" option (source-wrap-button.wrap, on like Slate) sets
+// wrapping when the page loads. The button changes every source view on the
+// page, and saves the choice as that option for the next page you open: the
+// page asks the isolated world to save it (slate-helper:set-setting, which
+// main.js only accepts for the settings in SH.PAGE_SETTINGS).
 (() => {
   const SHP = window.SlateHelperPage;
   const BUTTON_CLASS = 'slate-helper-wrap';
 
   const toggle = () => {
-    const noWrap = SHP.lineWrap.wraps();
-    SHP.lineWrap.set(noWrap);
+    const wrap = !SHP.lineWrap.wraps();
+    SHP.lineWrap.set(!wrap);
     document.dispatchEvent(new CustomEvent('slate-helper:set-setting', {
-      detail: JSON.stringify({ key: 'source-no-wrap', value: noWrap }),
+      detail: JSON.stringify({ key: 'source-wrap-button.wrap', value: wrap }),
     }));
   };
 
@@ -25,6 +26,8 @@
   };
 
   SHP.registerFeature('source-wrap-button', () => {
+    // Wrapping is Slate's default, so only turning it off needs doing.
+    if (!SHP.option('source-wrap-button', 'wrap')) SHP.lineWrap.set(true);
     SHP.onCKEditor((editor) => {
       const button = SHP.addToolbarButton(editor, {
         className: BUTTON_CLASS,

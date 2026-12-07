@@ -35,8 +35,8 @@
   SH.getSettings = () => chrome.storage.sync.get(SH.DEFAULT_SETTINGS);
 
   // Settings a page feature may save (slate-helper:set-setting in main.js):
-  // source-no-wrap, from the Wrap button.
-  SH.PAGE_SETTINGS = ['source-no-wrap'];
+  // the Wrap button's "Wrap long lines" option.
+  SH.PAGE_SETTINGS = ['source-wrap-button.wrap'];
 
   // Popup section order. Features without a group go last.
   SH.GROUPS = ['Dialogs', 'Editing', 'Utilities', 'Extension'];
@@ -44,7 +44,7 @@
   // Headings inside a tab, in order. Features without a subgroup go last.
   SH.SUBGROUPS = {
     Dialogs: ['Editors', 'Impersonate', 'Forms & queries'],
-    Editing: ['Tools', 'Coding', 'Checks'],
+    Editing: ['Toolbar buttons', 'Coloring', 'Coding', 'Checks & docs'],
   };
 
   // Libraries in src/vendor/ that page features may load on demand (SHP.load).

@@ -7,12 +7,12 @@ import { sleep } from './helpers/load.js';
  * a toolbar with a Source button and a source view (a CodeMirror that wraps,
  * as Slate's do).
  */
-const open = async (features, { mode = 'source' } = {}) => {
+const open = async (features, { mode = 'source', options } = {}) => {
   // Page runtimes from earlier tests still watch the old <body>: let their
   // timers run out, then move to a body they don't watch.
   await sleep(40);
   document.body.replaceWith(document.createElement('body'));
-  setupEditor(features, '');
+  setupEditor(features, '', options);
   document.body.innerHTML = '';
   const cke = document.createElement('div');
   cke.className = 'cke';
@@ -37,7 +37,7 @@ beforeEach(() => {
 afterEach(() => document.removeEventListener('slate-helper:set-setting', onSave));
 
 describe('source-wrap-button', () => {
-  it('turns wrapping off and on, and saves it as "Don\'t wrap long lines"', async () => {
+  it('turns wrapping off and on, and saves it as "Wrap long lines"', async () => {
     const { cm, button } = await open(['source-wrap-button']);
     expect(button.querySelector('.cke_button_label').textContent).toBe('Wrap');
     expect(button.getAttribute('aria-pressed')).toBe('true');
@@ -50,11 +50,11 @@ describe('source-wrap-button', () => {
     button.click();
     expect(cm.getOption('lineWrapping')).toBe(true);
     expect(button.classList.contains('cke_button_on')).toBe(true);
-    expect(saved).toEqual([{ key: 'source-no-wrap', value: true }, { key: 'source-no-wrap', value: false }]);
+    expect(saved).toEqual([{ key: 'source-wrap-button.wrap', value: false }, { key: 'source-wrap-button.wrap', value: true }]);
   });
 
-  it('starts from the setting, and source views opened later follow the button', async () => {
-    const { cm, button } = await open(['source-no-wrap', 'source-wrap-button']);
+  it('starts from "Wrap long lines", and source views opened later follow the button', async () => {
+    const { cm, button } = await open(['source-wrap-button'], { options: { 'source-wrap-button.wrap': false } });
     expect(cm.getOption('lineWrapping')).toBe(false);
     expect(button.getAttribute('aria-pressed')).toBe('false');
 

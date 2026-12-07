@@ -97,6 +97,84 @@
   });
 
   page({
+    id: 'source-find-replace',
+    group: 'Editing',
+    subgroup: 'Toolbar buttons',
+    name: 'Find & replace',
+    description: 'The Find/Replace toolbar buttons work in source view. Ctrl+F finds, Ctrl+H replaces.',
+  });
+
+  page({
+    id: 'source-format',
+    group: 'Editing',
+    subgroup: 'Toolbar buttons',
+    name: 'Format button',
+    description: 'A Format button in the editor toolbar (and Shift+Alt+F) tidies the HTML the same way reopening the editor does, without saving or closing.',
+    options: [
+      opt(
+        'prettier',
+        'Format with Prettier instead: also lays out {% if %} / {% for %} blocks, <style> and <script>',
+        false,
+        { note: 'For working in the source view only. Slate re-formats the code its own way the next time the editor opens, so Prettier\'s layout isn\'t kept.' },
+      ),
+      opt('onOpen', 'Format with Prettier on source editor open', false, {
+        requires: 'prettier',
+        note: 'Skipped if you start typing before it\'s done, and Ctrl+Z undoes it.',
+      }),
+      opt('onSave', 'Format with Prettier on source editor save', false, {
+        requires: 'prettier',
+        note: 'If Prettier can\'t format the code, it\'s saved as it was and a notice says why.',
+      }),
+      text('prettierConfig', 'Prettier config (JSON, like .prettierrc)', {
+        requires: 'prettier',
+        placeholder: '{ "printWidth": 100, "singleAttributePerLine": true }',
+        maxLength: 2000,
+        json: PRETTIER_CONFIG,
+      }),
+    ],
+  });
+
+  page({
+    id: 'source-contact-links',
+    group: 'Editing',
+    subgroup: 'Toolbar buttons',
+    name: 'Email and Phone link buttons',
+    description: 'Email and Phone buttons in the editor toolbar link the email addresses or phone numbers in the selected text (mailto: / tel:), leaving the rest of the selection as it was. Phone links get +1 for 10-digit numbers. A selected {{ }} output, like {{ counselor.email }}, is linked as written.',
+  });
+
+  page({
+    id: 'source-wrap-button',
+    group: 'Editing',
+    subgroup: 'Toolbar buttons',
+    name: 'Wrap button',
+    description: 'A Wrap button in the editor toolbar turns line wrapping on and off in the source view, and saves your choice as "Wrap long lines".',
+    options: [
+      opt('wrap', 'Wrap long lines', true, {
+        note: 'Slate\'s default. Off: long lines stay on one row and the editor scrolls sideways.',
+      }),
+    ],
+  });
+
+  page({
+    id: 'source-element-highlight',
+    group: 'Editing',
+    subgroup: 'Coloring',
+    name: 'Highlight current element',
+    description: 'Shades the element the cursor is in, from its opening tag to its closing tag. Inside <style>, shades the innermost CSS rule instead. The Liquid statement the cursor is in ({% if %} through {% endif %}, or a single {{ }} / {% %} tag) is also shaded light blue.',
+    options: [
+      opt('liquid', 'Also shade the current Liquid statement light blue'),
+    ],
+  });
+
+  page({
+    id: 'source-liquid-colors',
+    group: 'Editing',
+    subgroup: 'Coloring',
+    name: 'Color Liquid syntax',
+    description: 'Colors the parts of {{ }} and {% %} tags in shades of blue: tag names, variables, properties, filters, operators, strings, literals and comments.',
+  });
+
+  page({
     id: 'source-indent',
     group: 'Editing',
     subgroup: 'Coding',
@@ -144,63 +222,6 @@
   });
 
   page({
-    id: 'source-find-replace',
-    group: 'Editing',
-    subgroup: 'Tools',
-    name: 'Find & replace',
-    description: 'The Find/Replace toolbar buttons work in source view. Ctrl+F finds, Ctrl+H replaces.',
-  });
-
-  page({
-    id: 'source-format',
-    group: 'Editing',
-    subgroup: 'Tools',
-    name: 'Format button',
-    description: 'A Format button in the editor toolbar (and Shift+Alt+F) tidies the HTML the same way reopening the editor does, without saving or closing.',
-    options: [
-      opt(
-        'prettier',
-        'Format with Prettier instead: also lays out {% if %} / {% for %} blocks, <style> and <script>',
-        false,
-        { note: 'For working in the source view only. Slate re-formats the code its own way the next time the editor opens, so Prettier\'s layout isn\'t kept.' },
-      ),
-      opt('onOpen', 'Format with Prettier on source editor open', false, {
-        requires: 'prettier',
-        note: 'Skipped if you start typing before it\'s done, and Ctrl+Z undoes it.',
-      }),
-      opt('onSave', 'Format with Prettier on source editor save', false, {
-        requires: 'prettier',
-        note: 'If Prettier can\'t format the code, it\'s saved as it was and a notice says why.',
-      }),
-      text('prettierConfig', 'Prettier config (JSON, like .prettierrc)', {
-        requires: 'prettier',
-        placeholder: '{ "printWidth": 100, "singleAttributePerLine": true }',
-        maxLength: 2000,
-        json: PRETTIER_CONFIG,
-      }),
-    ],
-  });
-
-  page({
-    id: 'source-element-highlight',
-    group: 'Editing',
-    subgroup: 'Tools',
-    name: 'Highlight current element',
-    description: 'Shades the element the cursor is in, from its opening tag to its closing tag. Inside <style>, shades the innermost CSS rule instead. The Liquid statement the cursor is in ({% if %} through {% endif %}, or a single {{ }} / {% %} tag) is also shaded light blue.',
-    options: [
-      opt('liquid', 'Also shade the current Liquid statement light blue'),
-    ],
-  });
-
-  page({
-    id: 'source-liquid-colors',
-    group: 'Editing',
-    subgroup: 'Tools',
-    name: 'Color Liquid syntax',
-    description: 'Colors the parts of {{ }} and {% %} tags in shades of blue: tag names, variables, properties, filters, operators, strings, literals and comments.',
-  });
-
-  page({
     id: 'source-triple-click',
     group: 'Editing',
     subgroup: 'Coding',
@@ -209,38 +230,9 @@
   });
 
   page({
-    id: 'source-no-wrap',
-    group: 'Editing',
-    subgroup: 'Tools',
-    name: 'Don\'t wrap long lines',
-    description: 'Long lines stay on one row and the editor scrolls sideways, instead of wrapping onto the next row. The Wrap button changes this too.',
-    defaultEnabled: false,
-  });
-
-  page({
-    id: 'source-wrap-button',
-    group: 'Editing',
-    subgroup: 'Tools',
-    name: 'Wrap button',
-    description: 'A Wrap button in the editor toolbar turns line wrapping on and off in the source view, and saves your choice as "Don\'t wrap long lines".',
-  });
-
-  page({
-    id: 'source-contact-links',
-    group: 'Editing',
-    subgroup: 'Tools',
-    name: 'Email and Phone link buttons',
-    description: 'Email and Phone buttons in the editor toolbar link the email addresses or phone numbers in the selected text (mailto: / tel:), leaving the rest of the selection as it was. Phone links get +1 for 10-digit numbers. A selected {{ }} output, like {{ counselor.email }}, is linked as written.',
-    options: [
-      opt('email', 'Email button'),
-      opt('phone', 'Phone button'),
-    ],
-  });
-
-  page({
     id: 'source-lint',
     group: 'Editing',
-    subgroup: 'Checks',
+    subgroup: 'Checks & docs',
     name: 'Lint HTML, CSS and JavaScript',
     description: 'Underlines problems: HTML tags that don\'t pair up, CSS syntax errors and unknown properties, JavaScript syntax errors. Hover an underline for details. Liquid is skipped.',
     options: [
@@ -251,9 +243,17 @@
   });
 
   page({
+    id: 'source-liquid-check',
+    group: 'Editing',
+    subgroup: 'Checks & docs',
+    name: 'Check Liquid tags',
+    description: 'Underlines Liquid block tags that don\'t pair up, like an {% if %} with no {% endif %}. Hover an underline for details.',
+  });
+
+  page({
     id: 'source-docs',
     group: 'Editing',
-    subgroup: 'Tools',
+    subgroup: 'Checks & docs',
     name: 'Hover docs',
     description: 'Rest the mouse on an HTML tag or attribute, a CSS property or value, or a JavaScript name, to see its MDN description, browser support and a link to MDN.',
     options: [
@@ -271,13 +271,5 @@
       opt('selector', 'CSS selector specificity'),
       opt('links', 'Links to MDN and other references'),
     ],
-  });
-
-  page({
-    id: 'source-liquid-check',
-    group: 'Editing',
-    subgroup: 'Checks',
-    name: 'Check Liquid tags',
-    description: 'Underlines Liquid block tags that don\'t pair up, like an {% if %} with no {% endif %}. Hover an underline for details.',
   });
 })();
