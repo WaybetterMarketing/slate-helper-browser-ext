@@ -335,6 +335,12 @@ main[hidden] { display: none; }
 .option-choice { align-items: center; justify-content: space-between; }
 .option select { font: inherit; color: inherit; cursor: pointer; }
 .option:has(select:disabled) { color: var(--faint); cursor: default; }
+.option-range { flex-direction: column; align-items: stretch; gap: 2px; cursor: default; }
+.option-range-head { display: flex; justify-content: space-between; gap: 8px; }
+.option-range input { width: 100%; margin: 0; }
+.option-nested { padding-left: 21px; }
+.option-value { color: var(--muted); font-variant-numeric: tabular-nums; }
+.option-range:has(input:disabled) .option-value { color: var(--faint); }
 
 /* --- Version ------------------------------------------------------------------ */
 

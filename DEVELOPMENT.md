@@ -208,15 +208,17 @@ Per-browser data lives in `chrome.storage.local` instead:
     description: 'What it does, shown in the popup.',
     defaultEnabled: true,
     areas: ['admin'],          // or '*'
-    options: [               // checkboxes, a select when it has choices, a text box when text: true
+    options: [               // checkboxes, a select when it has choices, a text box when text: true, a slider when it has range
       { id: 'part', name: 'One part of it', defaultEnabled: true },
       // note (checkboxes only): a smaller line under the name, for a caveat.
-      // requires (checkboxes and text boxes): greyed out while that checkbox option is off.
+      // requires (checkboxes, text boxes and sliders): greyed out while that checkbox option is off.
       { id: 'risky', name: 'A risky part', defaultEnabled: false, note: 'What to watch out for.', requires: 'part' },
       { id: 'size', name: 'Size', choices: [{ value: 's', label: 'Small' }, { value: 'l', label: 'Large' }], defaultValue: 's' },
       // Its value is a string ('' by default). requires: a checkbox option it only applies with.
       // json: checked in the popup as you type (see text() in src/content/page-features.js).
       { id: 'config', name: 'Config', text: true, defaultValue: '', requires: 'part', json: { keys: { width: 'number' } } },
+      // A number from min to max, saved when the slider is let go. Read with SHP.optionValue.
+      { id: 'width', name: 'Width', range: { min: 10, max: 90, step: 5, unit: '%' }, defaultValue: 50, requires: 'part' },
     ],
     init(ctx) {                // ctx: { host, area, settings, option(id) }; may be async
       if (!ctx.option('part')) return;

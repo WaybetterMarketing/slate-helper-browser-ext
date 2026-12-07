@@ -197,4 +197,26 @@ describe('popup', () => {
     await sleep(0);
     expect(stored.features['source-format.prettierConfig']).toBe('');
   });
+
+  it('shows a slider option with its value, greys it out with the option it needs, and saves a number', async () => {
+    const options = [
+      { id: 'taller', name: 'Set height', enabled: false },
+      { id: 'height', name: 'Height', requires: 'taller', value: 85, range: { min: 10, max: 90, step: 5, unit: '%' } },
+    ];
+    const stored = await open({ ...STATE, features: [feature('editor-dialog-size', 'Dialogs', options)] });
+    const slider = document.querySelector('.option-range input[type="range"]');
+    const value = document.querySelector('.option-value');
+    expect(value.textContent).toBe('85%');
+    expect(slider.disabled).toBe(true);
+
+    document.querySelector('.option input[type="checkbox"]').click();
+    expect(slider.disabled).toBe(false);
+
+    slider.value = '40';
+    slider.dispatchEvent(new Event('input'));
+    expect(value.textContent).toBe('40%');
+    slider.dispatchEvent(new Event('change'));
+    await sleep(0);
+    expect(stored.features['editor-dialog-size.height']).toBe(40);
+  });
 });

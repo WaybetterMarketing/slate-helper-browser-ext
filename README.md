@@ -50,7 +50,7 @@ Every feature starts on. Your settings sync with your browser profile.
 
 | Feature | What it does |
 |---|---|
-| Dialog size | Keeps dialogs inside the window, opens editor dialogs at 85% of the window height, and lets you resize from any edge or corner |
+| Dialog size | Keeps dialogs inside the window, opens editor dialogs at a height you pick (10–90% of the window, 85% by default), and lets you resize from any edge or corner |
 | Keep editor open after Save | In a block's editor (like a portal's Static Content, a content block or a Deliver message), Save and Ctrl+S save without closing it. A **Save & Close** button keeps the old behavior. Something new (a new content block, value or part) only gets Save renamed **Save & Close**, since saving it twice would make two. Settings dialogs, like a portal's or form's Edit Details, still close on Save |
 | Link dialog shortcuts | Adds an "Open in new tab" button. Tab from the URL field opens the Target tab |
 | Impersonate on pick | Picking a record in an Impersonate dialog impersonates it |

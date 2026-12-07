@@ -79,6 +79,17 @@ describe('content entry point', () => {
     expect(config.json.keys.printWidth).toBe('number');
   });
 
+  it('passes slider options as their number, falling back to the default when out of range', async () => {
+    await run();
+    expect(pageConfig().options['editor-dialog-size.height']).toBe(85);
+    await run({ features: { 'editor-dialog-size.height': 40 } });
+    expect(pageConfig().options['editor-dialog-size.height']).toBe(40);
+    const state = await run({ features: { 'editor-dialog-size.height': 120 } });
+    expect(pageConfig().options['editor-dialog-size.height']).toBe(85);
+    const height = state.features.find((f) => f.id === 'editor-dialog-size').options.find((o) => o.id === 'height');
+    expect(height).toMatchObject({ requires: 'taller', range: { min: 10, max: 90, unit: '%' } });
+  });
+
   it('asks the background to inject allowed on-demand scripts', async () => {
     await run();
     document.dispatchEvent(new CustomEvent('slate-helper:load', { detail: 'source-tools' }));

@@ -241,6 +241,37 @@ $('check-updates').addEventListener('click', async () => {
     return li;
   };
 
+  // A slider: the value shows beside the name as you drag, and is saved when
+  // you let go.
+  let rangeIds = 0;
+  const renderRangeOption = (f, o, dependents) => {
+    // Under the checkbox it needs, lined up with that checkbox's text.
+    const li = el('li', `option option-range${o.requires ? ' option-nested' : ''}`);
+    const id = `option-range-${rangeIds++}`;
+    const { min, max, step, unit } = o.range;
+    const label = el('label', null, o.name);
+    label.htmlFor = id;
+    const output = el('output', 'option-value');
+    output.htmlFor = id;
+    const input = el('input');
+    input.type = 'range';
+    input.id = id;
+    Object.assign(input, { min, max, step });
+    input.value = o.value;
+    const show = () => {
+      output.textContent = `${input.value}${unit}`;
+      input.setAttribute('aria-valuetext', output.textContent);
+    };
+    input.addEventListener('input', show);
+    input.addEventListener('change', () => saveToggle(`${f.id}.${o.id}`, Number(input.value)));
+    show();
+    dependents.push({ input, requires: o.requires });
+    const head = el('div', 'option-range-head');
+    head.append(label, output);
+    li.append(head, input);
+    return li;
+  };
+
   const renderFeature = (f) => {
     const item = el('li', 'feature');
 
@@ -261,7 +292,7 @@ $('check-updates').addEventListener('click', async () => {
 
     const optionBoxes = [];
     const optionSelects = [];
-    // Text boxes, and checkboxes that require another option: { input, requires }.
+    // Text boxes, sliders, and checkboxes that require another option: { input, requires }.
     const dependents = [];
     const boxById = {};
     let updateCount = () => {};
@@ -296,6 +327,10 @@ $('check-updates').addEventListener('click', async () => {
         }
         if (o.text) {
           list.append(renderTextOption(f, o, dependents));
+          continue;
+        }
+        if (o.range) {
+          list.append(renderRangeOption(f, o, dependents));
           continue;
         }
         const label = el('label', 'option');

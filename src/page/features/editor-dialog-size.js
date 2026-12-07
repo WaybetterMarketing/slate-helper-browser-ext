@@ -3,16 +3,18 @@
 //            875 x 564) and are centered with a formula that assumes it, so in
 //            a narrow window they're cut off. Keep every dialog inside the
 //            window, narrowing it if needed.
-//  - taller: dialogs with a WYSIWYG editor open taller, giving the extra
-//            height to the editor.
+//  - taller: dialogs with a WYSIWYG editor open at the height option's
+//            share of the window (10-90%, 85 by default), taller or shorter
+//            than Slate's size; the editor takes the difference.
 //  - resize: drag any edge or corner of a dialog to resize it.
 (() => {
   const SHP = window.SlateHelperPage;
 
-  const HEIGHT_SHARE = 0.85; // editor dialogs open at this share of the window height
+  const DEFAULT_HEIGHT = 85; // % of the window height, when the option has no value
   const MARGIN = 8;
   const MIN_WIDTH = 360;
   const MIN_CONTENT_HEIGHT = 120;
+  const MIN_EDITOR_HEIGHT = 60;
   const DIRECTIONS = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 
   const on = (option) => SHP.option('editor-dialog-size', option);
@@ -48,14 +50,26 @@
     const start = from || { content: contentHeight(content), editor: editorIn(host)?.ui.space('contents').$.offsetHeight };
     content.style.height = `${start.content + delta}px`;
     const editor = editorIn(host);
-    if (editor && start.editor != null) editor.resize('100%', start.editor + delta, true);
+    if (editor && start.editor != null) editor.resize('100%', Math.max(MIN_EDITOR_HEIGHT, start.editor + delta), true);
   };
 
-  const grow = (host) => {
-    const target = Math.min(Math.round(innerHeight * HEIGHT_SHARE), innerHeight - 2 * MARGIN);
-    const extra = Math.round(target - host.getBoundingClientRect().height);
-    if (extra <= 0) return;
-    addHeight(host, extra);
+  const heightShare = () => {
+    const value = Number(SHP.optionValue('editor-dialog-size', 'height'));
+    return (value >= 10 && value <= 90 ? value : DEFAULT_HEIGHT) / 100;
+  };
+
+  // Size the dialog to the height option's share of the window, growing or
+  // shrinking the editor. It never shrinks below MIN_CONTENT_HEIGHT.
+  const setHeight = (host) => {
+    const content = host.querySelector('.content');
+    if (!content) return;
+    const target = Math.min(Math.round(innerHeight * heightShare()), innerHeight - 2 * MARGIN);
+    const delta = Math.max(
+      Math.round(target - host.getBoundingClientRect().height),
+      MIN_CONTENT_HEIGHT - contentHeight(content),
+    );
+    if (!Number.isFinite(delta) || delta === 0) return;
+    addHeight(host, delta);
     center(host);
   };
 
@@ -156,7 +170,7 @@
     if (on('taller')) {
       SHP.onCKEditor((editor) => {
         const host = editor.container.$.closest('.dialog_host');
-        if (host) grow(host);
+        if (host) setHeight(host);
       });
     }
 

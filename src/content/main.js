@@ -31,6 +31,12 @@
         const { id, name, requires, placeholder, maxLength, json } = o;
         return { id, name, text: true, requires, placeholder, maxLength, json, value: typeof saved === 'string' ? saved : o.defaultValue };
       }
+      if (o.range) {
+        const { id, name, requires, range } = o;
+        // A value saved by an older version may be out of range now.
+        const ok = typeof saved === 'number' && saved >= range.min && saved <= range.max;
+        return { id, name, requires, range, value: ok ? saved : o.defaultValue };
+      }
       if (!o.choices) return { id: o.id, name: o.name, note: o.note, requires: o.requires, enabled: saved ?? o.defaultEnabled };
       // A choice saved by an older version may not exist any more.
       const value = o.choices.some((c) => c.value === saved) ? saved : o.defaultValue;
@@ -40,10 +46,10 @@
     running: false,
   }));
 
-  // { 'feature.option': true|false|'choice'|'text' } for every option, for the page world.
+  // { 'feature.option': true|false|'choice'|'text'|number } for every option, for the page world.
   const optionValues = {};
   features.forEach((f) => f.options.forEach((o) => {
-    optionValues[SH.optionKey(f.id, o.id)] = o.choices || o.text ? o.value : o.enabled;
+    optionValues[SH.optionKey(f.id, o.id)] = o.choices || o.text || o.range ? o.value : o.enabled;
   }));
 
   SH.state = { host, override, active, detection, features, groups: SH.GROUPS, subgroups: SH.SUBGROUPS };

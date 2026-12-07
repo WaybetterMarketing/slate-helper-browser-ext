@@ -18,6 +18,11 @@
   // number), 'boolean' or a list of allowed strings; json.warn flags allowed
   // values that need a caveat: [{ key, value, message }].
   const text = (id, name, extra) => ({ id, name, text: true, defaultValue: '', ...extra });
+  // A slider from min to max (its value is a number). extra.step (default 1),
+  // extra.unit (shown after the value, like '%'), extra.requires as above.
+  const range = (id, name, min, max, defaultValue, { step = 1, unit = '', ...extra } = {}) => ({
+    id, name, range: { min, max, step, unit }, defaultValue, ...extra,
+  });
 
   // The Prettier options Format lets you set: the ones that change layout.
   // parser and plugins are always Format's own.
@@ -57,7 +62,8 @@
     description: 'Better sizing for Slate dialogs.',
     options: [
       opt('fit', 'Keep dialogs inside the window'),
-      opt('taller', 'Open editor dialogs taller (85% of the window)'),
+      opt('taller', 'Set the height of editor dialogs'),
+      range('height', 'Share of the window height', 10, 90, 85, { step: 5, unit: '%', requires: 'taller' }),
       opt('resize', 'Resize dialogs by dragging an edge or corner'),
     ],
   });

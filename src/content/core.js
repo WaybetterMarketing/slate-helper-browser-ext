@@ -24,7 +24,8 @@
    *   subgroup:       optional heading inside the tab (SH.SUBGROUPS)
    *   options:        optional sub-toggles: [{ id, name, defaultEnabled }],
    *                   or choices shown as a select:
-   *                   [{ id, name, choices: [{ value, label }], defaultValue }];
+   *                   [{ id, name, choices: [{ value, label }], defaultValue }],
+   *                   or a slider: [{ id, name, range: { min, max, step, unit }, defaultValue }];
    *                   read with ctx.option(id) (toggles) / SHP.optionValue (page)
    *   world:          'page' for features whose code runs in the MAIN world
    *                   (src/page/features/); those have no init here
