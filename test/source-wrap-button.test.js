@@ -39,7 +39,8 @@ afterEach(() => document.removeEventListener('slate-helper:set-setting', onSave)
 describe('source-wrap-button', () => {
   it('turns wrapping off and on, and saves it as "Wrap long lines"', async () => {
     const { cm, button } = await open(['source-wrap-button']);
-    expect(button.querySelector('.cke_button_label').textContent).toBe('Wrap');
+    expect(button.querySelector('.cke_button_label svg path').getAttribute('d')).toBeTruthy();
+    expect(button.getAttribute('aria-label')).toBe('Wrap long lines');
     expect(button.getAttribute('aria-pressed')).toBe('true');
 
     button.click();
@@ -74,7 +75,7 @@ describe('source-wrap-button', () => {
 
   it('goes after the Format button', async () => {
     await open(['source-format', 'source-wrap-button']);
-    const labels = [...document.querySelectorAll('.cke_button_label')].map((l) => l.textContent);
-    expect(labels).toEqual(['Source', 'Format', 'Wrap']);
+    const buttons = [...document.querySelectorAll('.cke_button')].map((b) => b.className.match(/cke_button__source|slate-helper-[\w-]+/g).pop());
+    expect(buttons).toEqual(['cke_button__source', 'slate-helper-format', 'slate-helper-wrap']);
   });
 });

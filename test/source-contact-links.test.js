@@ -130,10 +130,16 @@ describe('source-contact-links', () => {
     expect(cm.getValue()).toBe('<p>{{ first }} at <a href="mailto:a@b.edu">a@b.edu</a></p>');
   });
 
-  it('goes after Wrap, Email then Phone', async () => {
+  it('goes after Wrap, Email then Phone, all icons with an accessible name', async () => {
     await open(['source-wrap-button', 'source-contact-links'], '');
-    const labels = () => [...document.querySelectorAll('.cke_button_label')].map((l) => l.textContent);
-    expect(labels()).toEqual(['Source', 'Wrap', 'Email', 'Phone']);
+    const buttons = [...document.querySelectorAll('.cke_button')];
+    expect(buttons.map((b) => b.className.match(/cke_button__source|slate-helper-[\w-]+/g).pop()))
+      .toEqual(['cke_button__source', 'slate-helper-wrap', 'slate-helper-email-link', 'slate-helper-phone-link']);
+    for (const button of buttons.slice(1)) {
+      expect(button.querySelector('.cke_button_label svg path').getAttribute('d')).toBeTruthy();
+      expect(button.querySelector('.cke_button_label').textContent).toBe('');
+      expect(button.getAttribute('aria-label')).toMatch(/^(Wrap long lines|Link selected (email addresses|phone numbers))/);
+    }
   });
 
   it('does nothing outside the source view', async () => {

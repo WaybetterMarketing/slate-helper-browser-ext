@@ -7,6 +7,9 @@
 (() => {
   const SHP = window.SlateHelperPage;
   const BUTTON_CLASS = 'slate-helper-wrap';
+  // text--wrap from IBM's Carbon icon set (Apache 2.0), its two bars written as
+  // path commands; the original SVG and the license are in src/vendor/carbon-icons/.
+  const ICON = 'M4,5h24v2H4ZM24.5232,14H4v2H24.5a3.5,3.5,0,0,1,0,7H18.8281l2.586-2.5859L20,19l-5,5,5,5,1.4141-1.4141L18.8281,25H24.533a5.5,5.5,0,0,0-.01-11ZM4,23h8v2H4Z';
 
   const toggle = () => {
     const wrap = !SHP.lineWrap.wraps();
@@ -22,7 +25,7 @@
     button.classList.toggle('cke_button_on', on);
     button.classList.toggle('cke_button_off', !on);
     button.setAttribute('aria-pressed', String(on));
-    button.title = on ? 'Long lines wrap. Click to keep them on one line.' : 'Long lines stay on one line. Click to wrap them.';
+    button.title = on ? 'Toggle line wrap off.' : 'Toggle line wrap on.';
   };
 
   SHP.registerFeature('source-wrap-button', () => {
@@ -32,6 +35,7 @@
       const button = SHP.addToolbarButton(editor, {
         className: BUTTON_CLASS,
         label: 'Wrap',
+        icon: ICON,
         ariaLabel: 'Wrap long lines',
         title: '',
         after: ['.slate-helper-format', '.cke_button__replace'],

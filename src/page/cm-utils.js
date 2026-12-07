@@ -539,6 +539,8 @@
   /**
    * A text button in a CKEditor's toolbar, cloned from its own Source button
    * so it matches, placed after the first of `after` (selectors) that exists,
+   * or with `icon` (the path data of a 32x32 SVG icon) an icon button, named
+   * only by its ariaLabel and title,
    * else after Source. Greyed out outside the source view, and while
    * isEnabled() says no (call SHP.updateToolbarButton(button) when that might
    * have changed). Returns the button, or null if the toolbar has no Source
@@ -546,7 +548,7 @@
    */
   const toolbarButtonUpdaters = new WeakMap();
   SHP.updateToolbarButton = (button) => toolbarButtonUpdaters.get(button)?.();
-  SHP.addToolbarButton = (editor, { className, label, ariaLabel = label, title, onClick, after = [], isEnabled = () => true }) => {
+  SHP.addToolbarButton = (editor, { className, label, ariaLabel = label, title, icon, onClick, after = [], isEnabled = () => true }) => {
     const root = editor.container.$;
     const source = root.querySelector('.cke_button__source');
     if (!source || root.querySelector(`.${className}`)) return null;
@@ -561,9 +563,23 @@
     const text = button.querySelector('.cke_button_label');
     if (text) {
       text.removeAttribute('id');
-      text.textContent = label;
+      text.textContent = icon ? '' : label;
       text.style.display = 'inline';
       text.style.paddingLeft = '0';
+      if (icon) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 32 32');
+        svg.setAttribute('width', '16');
+        svg.setAttribute('height', '16');
+        svg.setAttribute('fill', 'currentColor');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.style.verticalAlign = 'middle';
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', icon);
+        svg.append(path);
+        text.append(svg);
+      }
     }
     const enabled = () => editor.mode === 'source' && isEnabled();
     button.addEventListener('click', (e) => {

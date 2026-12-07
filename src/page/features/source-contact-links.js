@@ -29,10 +29,13 @@
     return `tel:${tel}${ext ? `;ext=${ext}` : ''}`;
   };
 
+  // Icons from IBM's Carbon icon set (Apache 2.0): email and phone--filled.
+  // The original SVGs and the license are in src/vendor/carbon-icons/.
   const KINDS = {
     email: {
       label: 'Email',
-      title: 'Link the email addresses in the selection (mailto:)',
+      icon: 'M28,6H4A2,2,0,0,0,2,8V24a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V8A2,2,0,0,0,28,6ZM25.8,8,16,14.78,6.2,8ZM4,24V8.91l11.43,7.91a1,1,0,0,0,1.14,0L28,8.91V24Z',
+      title: 'Link selected email addresses (mailto:)',
       none: 'No email address in the selection.',
       find: (text) => [...text.matchAll(EMAIL)].map((m) => ({ from: m.index, to: m.index + m[0].length, href: `mailto:${m[0]}` })),
       liquidName: /e-?mail/i,
@@ -40,7 +43,8 @@
     },
     phone: {
       label: 'Phone',
-      title: 'Link the phone numbers in the selection (tel:)',
+      icon: 'M20.33,21.48l2.24-2.24a2.19,2.19,0,0,1,2.34-.48l2.73,1.09a2.18,2.18,0,0,1,1.36,2v5A2.17,2.17,0,0,1,26.72,29C7.59,27.81,3.73,11.61,3,5.41A2.17,2.17,0,0,1,5.17,3H10a2.16,2.16,0,0,1,2,1.36l1.09,2.73a2.16,2.16,0,0,1-.47,2.34l-2.24,2.24S11.67,20.4,20.33,21.48Z',
+      title: 'Link selected phone numbers (tel:)',
       none: 'No phone number in the selection. Numbers outside North America need a leading +.',
       find: (text) => [...text.matchAll(PHONE)]
         .map((m) => ({ from: m.index, to: m.index + m[0].length, href: phoneHref(m[0], m[1]) }))
@@ -127,6 +131,7 @@
         SHP.addToolbarButton(editor, {
           className: className(id),
           label: kind.label,
+          icon: kind.icon,
           ariaLabel: kind.title,
           title: kind.title,
           after,
