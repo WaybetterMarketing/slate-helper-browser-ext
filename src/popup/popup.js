@@ -55,6 +55,22 @@ const el = (tag, className, text) => {
 };
 
 /**
+ * Wording with **bold** (names of buttons, dialogs, tabs and fields, and
+ * **Source view**) and *italic* (names of settings) as nodes to append: text
+ * and <strong>/<em>, never parsed as HTML.
+ */
+const rich = (text) => text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/).filter(Boolean).map((part) => {
+  if (/^\*\*[^*]+\*\*$/.test(part)) return el('strong', null, part.slice(2, -2));
+  if (/^\*[^*]+\*$/.test(part)) return el('em', null, part.slice(1, -1));
+  return document.createTextNode(part);
+});
+const richEl = (tag, className, text) => {
+  const node = el(tag, className);
+  node.append(...rich(text));
+  return node;
+};
+
+/**
  * Check a JSON option's text against its schema (see text() in
  * src/content/page-features.js): { errors, warnings }, as messages. Empty
  * text is fine (the defaults).
@@ -204,7 +220,7 @@ $('check-updates').addEventListener('click', async () => {
   const renderTextOption = (f, o, dependents) => {
     const li = el('li', 'option option-text');
     const id = `option-text-${textIds++}`;
-    const label = el('label', null, o.name);
+    const label = richEl('label', null, o.name);
     label.htmlFor = id;
     const area = el('textarea');
     area.id = id;
@@ -249,7 +265,7 @@ $('check-updates').addEventListener('click', async () => {
     const li = el('li', `option option-range${o.requires ? ' option-nested' : ''}`);
     const id = `option-range-${rangeIds++}`;
     const { min, max, step, unit } = o.range;
-    const label = el('label', null, o.name);
+    const label = richEl('label', null, o.name);
     label.htmlFor = id;
     const output = el('output', 'option-value');
     output.htmlFor = id;
@@ -277,7 +293,7 @@ $('check-updates').addEventListener('click', async () => {
 
     const row = el('div', 'feature-row');
     const text = el('div', 'feature-text');
-    text.append(el('div', 'name', f.name), el('div', 'desc', f.description));
+    text.append(el('div', 'name', f.name), richEl('div', 'desc', f.description));
     if (!f.appliesHere) text.append(el('span', 'na', 'Not used in this area of Slate'));
 
     const toggle = el('label', 'switch');
@@ -319,7 +335,7 @@ $('check-updates').addEventListener('click', async () => {
           select.value = o.value;
           select.addEventListener('change', () => saveToggle(`${f.id}.${o.id}`, select.value));
           optionSelects.push(select);
-          label.append(el('span', null, o.name), select);
+          label.append(richEl('span', null, o.name), select);
           const li = el('li');
           li.append(label);
           list.append(li);
@@ -345,8 +361,8 @@ $('check-updates').addEventListener('click', async () => {
         optionBoxes.push(optBox);
         boxById[o.id] = optBox;
         if (o.requires) dependents.push({ input: optBox, requires: o.requires });
-        const optText = el('span', null, o.name);
-        if (o.note) optText.append(el('span', 'option-note', o.note));
+        const optText = richEl('span', null, o.name);
+        if (o.note) optText.append(richEl('span', 'option-note', o.note));
         label.append(optBox, optText);
         const li = el('li');
         li.append(label);

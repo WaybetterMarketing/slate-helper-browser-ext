@@ -127,6 +127,24 @@ describe('popup', () => {
     expect(tabs().filter((t) => t.tabIndex === 0)).toEqual([selected()]);
   });
 
+  it('shows **…** as bold and *…* as italic in descriptions and options, and never parses HTML', async () => {
+    const option = { id: 'wrap', name: 'Use the **Wrap** button', note: 'Saved as *Wrap long lines*.', enabled: true };
+    const state = { ...STATE, features: [{
+      ...feature('source-wrap-button', 'Editing', [option]),
+      description: 'A **Wrap** button in the **Source view** sets *Wrap long lines* <b>here</b>.',
+    }] };
+    await open(state);
+    const desc = document.querySelector('.desc');
+    expect(desc.textContent).toBe('A Wrap button in the Source view sets Wrap long lines <b>here</b>.');
+    expect([...desc.querySelectorAll('strong')].map((n) => n.textContent)).toEqual(['Wrap', 'Source view']);
+    expect([...desc.querySelectorAll('em')].map((n) => n.textContent)).toEqual(['Wrap long lines']);
+    expect(desc.querySelector('b')).toBeNull();
+    const label = document.querySelector('.options .option');
+    expect(label.querySelector('strong').textContent).toBe('Wrap');
+    expect(label.querySelector('.option-note em').textContent).toBe('Wrap long lines');
+    expect(label.textContent).not.toContain('*');
+  });
+
   it('saves feature toggles and options from any tab', async () => {
     const stored = await open();
     const editing = panelOf(tabNamed('Editing'));

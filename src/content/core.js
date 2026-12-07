@@ -16,7 +16,10 @@
   /**
    * Register a feature. Shape:
    *   id:             stable key used in settings
-   *   name, description: shown in the popup
+   *   name, description: shown in the popup. In descriptions and option
+   *                   names and notes, **…** is bold (names of buttons, dialogs,
+   *                   tabs and fields) and *…* italic (setting names); see
+   *                   DEVELOPMENT.md, Rules
    *   defaultEnabled: boolean
    *   areas:          '*' or any of ['admin', 'portal', 'apply', 'other']
    *   init(ctx):      called once when the page is a Slate page

@@ -253,6 +253,7 @@ Per-browser data lives in `chrome.storage.local` instead:
 - Make `onDomChange` callbacks idempotent. They run, debounced, after DOM mutations.
 - Use timers, not `requestAnimationFrame`, for that kind of work: rAF doesn't run in hidden tabs.
 - The popup shows one tab per group in `SH.GROUPS` that has features (plus *Other* for features without a known group). Keep the names short enough that the tabs fit on one row. A feature's optional `subgroup` puts it in a card under that heading inside its tab, in the order of `SH.SUBGROUPS[group]`; features without one go last, with no heading.
+- Popup wording (descriptions, option names and notes) marks names the way the popup shows them: `**…**` is bold and `*…*` italic (`rich()` in `popup.js` turns them into `<strong>` / `<em>`, never HTML). Bold the names of buttons, dialogs, tabs and fields (`**Save & Close**`, the `**Impersonate**` dialog, the `**Target**` tab, the `**URL**` field), without quotes. The source view is always `**Source view**` or `**Source editor**`; other editors (the portal editor, the WYSIWYG editor) stay plain. Italicize a setting's name when other wording mentions it (`*Wrap long lines*`). Keyboard keys are plain and called keys (the Tab key, Ctrl+F). The README follows the same rules.
 
 ## Tests
 

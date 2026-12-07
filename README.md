@@ -51,26 +51,26 @@ Every feature starts on. Your settings sync with your browser profile.
 | Feature | What it does |
 |---|---|
 | Dialog size | Keeps dialogs inside the window, opens editor dialogs at a height you pick (10–90% of the window, 85% by default), and lets you resize from any edge or corner |
-| Keep editor open after Save | In a block's editor (like a portal's Static Content, a content block or a Deliver message), Save and Ctrl+S save without closing it. A **Save & Close** button keeps the old behavior. Something new (a new content block, value or part) only gets Save renamed **Save & Close**, since saving it twice would make two. Settings dialogs, like a portal's or form's Edit Details, still close on Save |
-| Link dialog shortcuts | Adds an "Open in new tab" button. Tab from the URL field opens the Target tab |
-| Impersonate on pick | Picking a record in an Impersonate dialog impersonates it |
-| Recent impersonations | Lists every record you've impersonated on this Slate site under the Record box, newest first, in a scrolling list. Click one to pick it, or × to remove it |
-| Double-click to pick query parts | In the query builder's Insert Query Part dialogs, double-click an export or filter to select it and continue |
+| Keep editor open after Save | In a block's editor (like a portal's **Static Content**, a content block or a Deliver message), **Save** and Ctrl+S save without closing it. A **Save & Close** button keeps the old behavior. Something new (a new content block, value or part) only gets **Save** renamed **Save & Close**, since saving it twice would make two. Settings dialogs, like a portal's or form's **Edit Details**, still close on **Save** |
+| Link dialog shortcuts | Adds an **Open in new tab** button to the **Link** dialog. Pressing the Tab key in the **URL** field opens the **Target** tab |
+| Impersonate on pick | Picking a record in an **Impersonate** dialog impersonates it |
+| Recent impersonations | Lists every record you've impersonated on this Slate site under the **Record** box, newest first, in a scrolling list. Click one to pick it, or × to remove it |
+| Double-click to pick query parts | In the query builder's **Insert Query Part** dialogs, double-click an export or filter to select it and press **Continue** |
 | Delete registrations in one step | Adds **Delete** to a registered form response's popup, so you don't have to cancel it, switch tabs and reopen it |
 
 ### Editing
 
-In an editor's source view. The tab is split into Toolbar buttons, Coloring, Coding, and Checks & docs.
+In an editor's **Source view**. The tab is split into **Toolbar buttons**, **Coloring**, **Coding** and **Checks & docs**.
 
 | Feature | What it does |
 |---|---|
-| Find & replace | The Find and Replace toolbar buttons work in source view. Ctrl+F finds, Ctrl+H replaces |
-| Format button | Tidies the HTML from the toolbar or with Shift+Alt+F, without saving or closing. Option: format with Prettier instead (the button then reads Prettier), which also lays out Liquid blocks, CSS and JavaScript (for working in the source view only; Slate re-formats the next time the editor opens), with your own Prettier settings as JSON in the box below it, and optionally every time the source view opens or when you save from it |
-| Email and Phone link buttons | Select text and click Email or Phone to link the email addresses or phone numbers in it (`mailto:` / `tel:`), leaving the rest as it was. Phone links get +1 for 10-digit numbers; numbers outside North America need a leading +. A selected `{{ }}` output, like `{{ counselor.email }}`, is linked as written. |
-| Wrap button | A Wrap button in the editor toolbar turns line wrapping on and off, and saves your choice. Option: wrap long lines (on, like Slate); turn it off to keep long lines on one row and scroll sideways |
+| Find & replace | The **Find** and **Replace** toolbar buttons work in the **Source view**. Ctrl+F finds, Ctrl+H replaces |
+| Format button | Tidies the HTML from the toolbar or with Shift+Alt+F, without saving or closing. Option: format with Prettier instead (the button then reads **Prettier**), which also lays out Liquid blocks, CSS and JavaScript (for working in the **Source view** only; Slate re-formats the next time the editor opens), with your own Prettier settings as JSON in the box below it, and optionally every time the **Source view** opens or when you save from it |
+| Email and Phone link buttons | Select text and click **Email** or **Phone** to link the email addresses or phone numbers in it (`mailto:` / `tel:`), leaving the rest as it was. Phone links get +1 for 10-digit numbers; numbers outside North America need a leading +. A selected `{{ }}` output, like `{{ counselor.email }}`, is linked as written. |
+| Wrap button | A **Wrap** button in the editor toolbar turns line wrapping on and off, and saves your choice. Option: *Wrap long lines* (on, like Slate); turn it off to keep long lines on one row and scroll sideways |
 | Highlight current element | Shades the element around the cursor, or the CSS rule inside `<style>`. Also shades the Liquid statement around the cursor (`{% if %}` to `{% endif %}`, or one `{{ }}` tag) light blue |
 | Color Liquid syntax | Colors the parts of `{{ }}` and `{% %}` tags (tag names, variables, filters, strings…) in shades of blue |
-| Indentation | Tab inserts 2 spaces (on a blank line it jumps to the right indent first), Backspace removes an indent level, Enter indents inside tags, Liquid blocks, CSS and JavaScript (with tabs where the code uses tabs), and pastes re-indent |
+| Indentation | The Tab key inserts 2 spaces (on a blank line it jumps to the right indent first), the Backspace key removes an indent level, the Enter key indents inside tags, Liquid blocks, CSS and JavaScript (with tabs where the code uses tabs), and pastes re-indent |
 | Auto-close pairs | Typing `( [ { " '` adds the closing character. Quotes only close in tags, `<style>`, `<script>` and Liquid |
 | Autocomplete | Suggests HTML tags, attribute snippets, comments and entities (`&nbsp;`, `&mdash;`, …), Liquid keywords, filters and variables, CSS properties and values with their docs, CSS snippets (`@media`, `@font-face`, `!important`), JavaScript snippets (`() => {}`, ready handlers, `console.log`), and JavaScript names with their docs: your own variables, the DOM, jQuery and built-ins, members after `.`, and event names in `addEventListener('…')` |
 | Triple-click selects element text | Selects an element's text without its tags, or an attribute's value without its quotes |
