@@ -19,7 +19,7 @@
     group: 'Dialogs',
     subgroup: 'Forms & queries',
     name: 'Double-click to pick query parts',
-    description: "In the query builder's **Insert Query Part** dialogs (exports, filters...), double-click an item to select it and press **Continue** in one step.",
+    description: "Double-click an item in an **Insert Query Part** dialog to pick it and press **Continue** in one step.",
     defaultEnabled: true,
     areas: ['admin'],
     init() {

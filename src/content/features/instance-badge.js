@@ -7,7 +7,7 @@
     id: 'instance-badge',
     group: 'Utilities',
     name: 'Instance badge',
-    description: 'Corner badge with the client hostname and Slate area. Click to hide.',
+    description: 'Adds a corner badge with the client hostname and Slate area. Click to hide.',
     defaultEnabled: true,
     areas: '*',
     init(ctx) {

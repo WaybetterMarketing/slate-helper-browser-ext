@@ -82,7 +82,7 @@
     id: 'impersonate-button',
     group: 'Utilities',
     name: 'Impersonate from portal pages',
-    description: 'Adds the portal\'s **Impersonate** button to its view, method and query pages, so you can preview without going back to the portal. On Anonymous/Guest portals it just opens the portal.',
+    description: 'Adds the portal\'s **Impersonate** button to all its view, method and query pages.',
     defaultEnabled: true,
     areas: ['admin'],
     init() {

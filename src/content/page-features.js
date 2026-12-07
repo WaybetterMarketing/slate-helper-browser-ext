@@ -104,8 +104,7 @@
     group: "Dialogs",
     subgroup: "Forms & queries",
     name: "Delete registrations in one step",
-    description:
-      "A **Delete** button in a registered form response's popup cancels and deletes it, without switching to the **Cancelled** tab and reopening it.",
+    description: "A **Delete** button in a registered form response's popup cancels and deletes it in one step.",
   });
 
   page({
@@ -113,8 +112,7 @@
     group: "Editing",
     subgroup: "Toolbar buttons",
     name: "Find & replace",
-    description:
-      "The **Find** and **Replace** toolbar buttons work in the **Source view**. Ctrl+F finds, Ctrl+H replaces.",
+    description: "Lets both the **Find** (Ctrl+F) and **Replace** (Ctrl+H) buttons work in the **Source view**.",
   });
 
   page({
@@ -122,26 +120,19 @@
     group: "Editing",
     subgroup: "Toolbar buttons",
     name: "Format button",
-    description:
-      "A **Format** button in the editor toolbar (and Shift+Alt+F) tidies the HTML the same way reopening the editor does, without saving or closing.",
+    description: "A **Format** button (Shift+Alt+F) formats the current code in the **Source view**.",
     options: [
-      opt(
-        "prettier",
-        "Format with Prettier instead: also lays out {% if %} / {% for %} blocks, <style> and <script>",
-        false,
-        {
-          note: "For working in the **Source view** only. Slate re-formats the code its own way the next time the editor opens, so Prettier's layout isn't kept.",
-        },
-      ),
-      opt("onOpen", "Format with Prettier when the **Source editor** opens", false, {
-        requires: "prettier",
-        note: "Skipped if you start typing before it's done, and Ctrl+Z undoes it.",
+      opt("prettier", "Format with Prettier instead (better Liquid, CSS and JS formatting)", false, {
+        note: "Prettier formatting is discarded on editor close, code is reformatted with the Slate formatter.",
       }),
-      opt("onSave", "Format with Prettier when you save from the **Source editor**", false, {
+      opt("onOpen", "Format with Prettier on **Source view** open", false, {
         requires: "prettier",
-        note: "If Prettier can't format the code, it's saved as it was and a notice says why.",
+        note: "Ctrl+Z undoes it.",
       }),
-      text("prettierConfig", "Prettier config (JSON, like .prettierrc)", {
+      opt("onSave", "Format with Prettier on **Source view** save", false, {
+        requires: "prettier",
+      }),
+      text("prettierConfig", "Prettier config/.prettierrc", {
         requires: "prettier",
         placeholder: '{ "printWidth": 100, "singleAttributePerLine": true }',
         maxLength: 2000,
@@ -156,7 +147,7 @@
     subgroup: "Toolbar buttons",
     name: "Email and Phone link buttons",
     description:
-      "**Email** and **Phone** buttons in the editor toolbar link the email addresses or phone numbers in the selected text (mailto: / tel:), leaving the rest of the selection as it was. Phone links get +1 for 10-digit numbers. A selected {{ }} output, like {{ counselor.email }}, is linked as written.",
+      "**Email** and **Phone** buttons for the **Source view** that add links to detected email addresses, phone numbers or Liquid in the selected text.",
   });
 
   page({
@@ -164,13 +155,8 @@
     group: "Editing",
     subgroup: "Toolbar buttons",
     name: "Wrap button",
-    description:
-      'A **Wrap** button in the editor toolbar turns line wrapping on and off in the **Source view**, and saves your choice as "Wrap long lines".',
-    options: [
-      opt("wrap", "Wrap long lines", true, {
-        note: "Slate's default. Off: long lines stay on one row and the editor scrolls sideways.",
-      }),
-    ],
+    description: "A **Wrap** button that turns line wrapping on and off in the **Source view**.",
+    options: [opt("wrap", "Wrap long lines", true)],
   });
 
   page({
@@ -178,18 +164,16 @@
     group: "Editing",
     subgroup: "Coloring",
     name: "Highlight current element",
-    description:
-      "Shades the element the cursor is in, from its opening tag to its closing tag. Inside <style>, shades the innermost CSS rule instead. The Liquid statement the cursor is in ({% if %} through {% endif %}, or a single {{ }} / {% %} tag) is also shaded light blue.",
-    options: [opt("liquid", "Also shade the current Liquid statement light blue")],
+    description: "Shades the element/section the cursor is inside of in the **Source view**.",
+    options: [opt("liquid", "Shade the current Liquid statement light blue")],
   });
 
   page({
     id: "source-liquid-colors",
     group: "Editing",
     subgroup: "Coloring",
-    name: "Color Liquid syntax",
-    description:
-      "Colors the parts of {{ }} and {% %} tags in shades of blue: tag names, variables, properties, filters, operators, strings, literals and comments.",
+    name: "Re-color Liquid syntax",
+    description: "Colors different parts of Liquid in various shades of blue.",
   });
 
   page({
@@ -199,14 +183,11 @@
     name: "Indentation",
     description: "How the Tab, Backspace and Enter keys and paste handle indentation.",
     options: [
-      opt(
-        "tab",
-        "The Tab key inserts 2 spaces (Shift+Tab outdents); on a blank line it jumps to the right indent first",
-      ),
-      opt("backspace", "The Backspace key removes a whole indent level"),
-      opt("enter", "The Enter key indents inside tags and Liquid blocks"),
+      opt("tab", "Tab key inserts 2 spaces (Shift+Tab outdents)"),
+      opt("backspace", "Backspace key removes a whole indent level"),
+      opt("enter", "Enter key indents inside tags and Liquid blocks"),
       opt("paste", "Re-indent pasted code"),
-      opt("splitOnType", "Split block tags onto 3 lines as you type them (Slate default)", false),
+      opt("splitOnType", "Split block tags onto 3 lines as you type", false),
     ],
   });
 
@@ -216,10 +197,7 @@
     subgroup: "Coding",
     name: "Auto-close pairs",
     description: "Typing an opening character adds the closing one.",
-    options: [
-      opt("brackets", "Brackets ( [ {"),
-      opt("quotes", "Quotes \" ' (only inside tags, <style>, <script> and Liquid)"),
-    ],
+    options: [opt("brackets", "Brackets: ( [ {"), opt("quotes", "Quotes: \" '")],
   });
 
   page({
@@ -227,18 +205,19 @@
     group: "Editing",
     subgroup: "Coding",
     name: "Autocomplete",
-    description: "Suggestions as you type. Tab or Enter accepts, Esc closes.",
+    description: "Suggestions as you type in the **Source view**. Tab or Enter accepts, Esc closes.",
     options: [
-      opt("tags", "HTML tag names (adds the closing tag)"),
-      opt("snippets", "Attribute snippets"),
-      opt("entities", "HTML entities after & (&nbsp;, &mdash;, …)"),
+      opt("tags", "HTML tags"),
+      opt("snippets", "HTML attribute snippets"),
+      opt("entities", "HTML entities"),
+
+      opt("cssProperties", "CSS properties and values"),
+      opt("cssSnippets", "CSS snippets"),
+      opt("jsSnippets", "JavaScript snippets"),
+      opt("jsSuggestions", "JavaScript suggestions"),
       opt("liquidKeywords", "Liquid keywords and filters"),
-      opt("liquidEndTags", "Add the end tag when accepting if, for, …"),
-      opt("liquidVariables", "Liquid variables used in this editor"),
-      opt("cssProperties", "CSS properties and values in <style>, with docs"),
-      opt("cssSnippets", "CSS snippets in <style> (@media queries, @font-face, !important)"),
-      opt("jsSnippets", "JavaScript snippets in <script> (arrow function, ready, console.log)"),
-      opt("jsSuggestions", "JavaScript in <script>: variables, DOM, jQuery and built-ins, with docs"),
+      opt("liquidEndTags", "Liquid end tags"),
+      opt("liquidVariables", "Liquid variables"),
     ],
   });
 
@@ -246,9 +225,8 @@
     id: "source-triple-click",
     group: "Editing",
     subgroup: "Coding",
-    name: "Triple-click selects element text",
-    description:
-      "Triple-clicking text selects everything inside the element it's in (a paragraph, heading, <strong>, <a>…) but not that element's tags, even when they're on the same line. In a tag, triple-clicking an attribute's value selects the value without its quotes.",
+    name: "Triple-click to select contents",
+    description: "Triple-clicking text in the **Source view** selects an element's contents, or an attribute's value.",
   });
 
   page({
@@ -256,13 +234,8 @@
     group: "Editing",
     subgroup: "Checks & docs",
     name: "Lint HTML, CSS and JavaScript",
-    description:
-      "Underlines problems: HTML tags that don't pair up, CSS syntax errors and unknown properties, JavaScript syntax errors. Hover an underline for details. Liquid is skipped.",
-    options: [
-      opt("html", "HTML (HTMLHint)"),
-      opt("css", "CSS in <style> (VS Code's checks)"),
-      opt("js", "JavaScript in <script> (JSHint)"),
-    ],
+    description: "Underlines HTML, CSS and JavaScript errors in the **Source view**. Hover over an underline for details.",
+    options: [opt("html", "HTML"), opt("css", "CSS in <style> tags"), opt("js", "JavaScript in <script> tags")],
   });
 
   page({
@@ -271,7 +244,7 @@
     subgroup: "Checks & docs",
     name: "Check Liquid tags",
     description:
-      "Underlines Liquid block tags that don't pair up, like an {% if %} with no {% endif %}. Hover an underline for details.",
+      "Underlines Liquid errors in the **Source view**. Hover over an underline for details.",
   });
 
   page({
@@ -279,24 +252,23 @@
     group: "Editing",
     subgroup: "Checks & docs",
     name: "Hover docs",
-    description:
-      "Rest the mouse on an HTML tag or attribute, a CSS property or value, or a JavaScript name, to see its MDN description, browser support and a link to MDN.",
+    description: "Hover HTML, CSS or JavaScript in the **Source view** to see its MDN docs.",
     options: [
       opt("html", "HTML tags and attributes"),
-      opt("css", "CSS in <style>"),
-      opt("js", "JavaScript in <script> (its signature or type, and docs)"),
+      opt("css", "CSS in <style> tags"),
+      opt("js", "JavaScript in <script> tags"),
       choice(
         "view",
-        "Detail (also beside the suggestion list)",
+        "Detail",
         [
-          ["compact", "Compact: first sentence"],
-          ["standard", "Standard: plus syntax"],
-          ["verbose", "Verbose: everything"],
+          ["compact", "Compact: first sentence of description"],
+          ["standard", "Standard: first sentence plus syntax"],
+          ["verbose", "Verbose: full text"],
         ],
         "standard",
       ),
       opt("description", "Description"),
-      opt("support", "Browser support (Baseline)"),
+      opt("support", "Browser support"),
       opt("syntax", "Syntax (CSS value grammar, JavaScript signatures)"),
       opt("selector", "CSS selector specificity"),
       opt("links", "Links to MDN and other references"),

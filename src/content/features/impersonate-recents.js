@@ -42,7 +42,7 @@
     group: 'Dialogs',
     subgroup: 'Impersonate',
     name: 'Recent impersonations',
-    description: 'In an **Impersonate** dialog, lists every record you have impersonated on this Slate instance, most recent first, under the **Record** lookup. Click one to pick it.',
+    description: 'In an **Impersonate** dialog, lets you select from a list of every record you\'ve impersonated on this Slate instance.',
     defaultEnabled: true,
     areas: ['admin'],
     async init(ctx) {

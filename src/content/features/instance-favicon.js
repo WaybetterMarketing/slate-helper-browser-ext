@@ -57,7 +57,7 @@
     id: 'instance-favicon',
     group: 'Utilities',
     name: 'Client favicon in header',
-    description: "Shows the instance's favicon to the left of the Slate logo. Nothing shows if the instance uses Slate's default icon.",
+    description: "Shows the instance's favicon to the left of the Slate logo.",
     defaultEnabled: true,
     areas: ['admin'],
     async init() {

@@ -50,13 +50,13 @@ Every feature starts on. Your settings sync with your browser profile.
 
 | Feature | What it does |
 |---|---|
-| Dialog size | Keeps dialogs inside the window, opens editor dialogs at a height you pick (10–90% of the window, 85% by default), and lets you resize from any edge or corner |
-| Keep editor open after Save | In a block's editor (like a portal's **Static Content**, a content block or a Deliver message), **Save** and Ctrl+S save without closing it. A **Save & Close** button keeps the old behavior. Something new (a new content block, value or part) only gets **Save** renamed **Save & Close**, since saving it twice would make two. Settings dialogs, like a portal's or form's **Edit Details**, still close on **Save** |
-| Link dialog shortcuts | Adds an **Open in new tab** button to the **Link** dialog. Pressing the Tab key in the **URL** field opens the **Target** tab |
-| Impersonate on pick | Picking a record in an **Impersonate** dialog impersonates it |
-| Recent impersonations | Lists every record you've impersonated on this Slate site under the **Record** box, newest first, in a scrolling list. Click one to pick it, or × to remove it |
-| Double-click to pick query parts | In the query builder's **Insert Query Part** dialogs, double-click an export or filter to select it and press **Continue** |
-| Delete registrations in one step | Adds **Delete** to a registered form response's popup, so you don't have to cancel it, switch tabs and reopen it |
+| Dialog size | Better sizing for Slate dialogs. Options: keep dialogs inside the window, resize them by dragging an edge or corner, and set the height of editor dialogs (10–90% of the window) |
+| Keep editor open after Save | Pressing **Save** in a block's editor saves without closing it. Adds a **Save & Close** button for the old behavior |
+| Link dialog shortcuts | Shortcuts in the editor's **Link** dialog: adds an **Open in new tab** button, and pressing the Tab key in the **URL** field opens the **Target** tab |
+| Impersonate on pick | In an **Impersonate** dialog, picking a record impersonates it without pressing **Impersonate** |
+| Recent impersonations | In an **Impersonate** dialog, lets you select from a list of every record you've impersonated on this Slate instance |
+| Double-click to pick query parts | Double-click an item in an **Insert Query Part** dialog to pick it and press **Continue** in one step |
+| Delete registrations in one step | A **Delete** button in a registered form response's popup cancels and deletes it in one step |
 
 ### Editing
 
@@ -64,35 +64,35 @@ In an editor's **Source view**. The tab is split into **Toolbar buttons**, **Col
 
 | Feature | What it does |
 |---|---|
-| Find & replace | The **Find** and **Replace** toolbar buttons work in the **Source view**. Ctrl+F finds, Ctrl+H replaces |
-| Format button | Tidies the HTML from the toolbar or with Shift+Alt+F, without saving or closing. Option: format with Prettier instead (the button then reads **Prettier**), which also lays out Liquid blocks, CSS and JavaScript (for working in the **Source view** only; Slate re-formats the next time the editor opens), with your own Prettier settings as JSON in the box below it, and optionally every time the **Source view** opens or when you save from it |
-| Email and Phone link buttons | Select text and click **Email** or **Phone** to link the email addresses or phone numbers in it (`mailto:` / `tel:`), leaving the rest as it was. Phone links get +1 for 10-digit numbers; numbers outside North America need a leading +. A selected `{{ }}` output, like `{{ counselor.email }}`, is linked as written. |
-| Wrap button | A **Wrap** button in the editor toolbar turns line wrapping on and off, and saves your choice. Option: *Wrap long lines* (on, like Slate); turn it off to keep long lines on one row and scroll sideways |
-| Highlight current element | Shades the element around the cursor, or the CSS rule inside `<style>`. Also shades the Liquid statement around the cursor (`{% if %}` to `{% endif %}`, or one `{{ }}` tag) light blue |
-| Color Liquid syntax | Colors the parts of `{{ }}` and `{% %}` tags (tag names, variables, filters, strings…) in shades of blue |
-| Indentation | The Tab key inserts 2 spaces (on a blank line it jumps to the right indent first), the Backspace key removes an indent level, the Enter key indents inside tags, Liquid blocks, CSS and JavaScript (with tabs where the code uses tabs), and pastes re-indent |
-| Auto-close pairs | Typing `( [ { " '` adds the closing character. Quotes only close in tags, `<style>`, `<script>` and Liquid |
-| Autocomplete | Suggests HTML tags, attribute snippets, comments and entities (`&nbsp;`, `&mdash;`, …), Liquid keywords, filters and variables, CSS properties and values with their docs, CSS snippets (`@media`, `@font-face`, `!important`), JavaScript snippets (`() => {}`, ready handlers, `console.log`), and JavaScript names with their docs: your own variables, the DOM, jQuery and built-ins, members after `.`, and event names in `addEventListener('…')` |
-| Triple-click selects element text | Selects an element's text without its tags, or an attribute's value without its quotes |
-| Lint | Underlines HTML tags that don't pair up, CSS errors and unknown properties, and JavaScript errors. Hover for details |
-| Check Liquid tags | Underlines `{% if %}`, `{% for %}` and other block tags with no end tag, and end tags with nothing to close |
-| Hover docs | Hover an HTML tag or attribute, a CSS property or value, or a JavaScript name for its MDN docs (for JavaScript, also its signature or type). Arrows in the box show more or less detail |
+| Find & replace | Lets both the **Find** (Ctrl+F) and **Replace** (Ctrl+H) buttons work in the **Source view** |
+| Format button | A **Format** button (Shift+Alt+F) formats the current code in the **Source view**. Options, off by default: format with Prettier instead (better Liquid, CSS and JS formatting), also when the **Source view** opens or saves, with your own Prettier config. Prettier's formatting is discarded when the editor closes |
+| Email and Phone link buttons | **Email** and **Phone** buttons for the **Source view** that add links to detected email addresses, phone numbers or Liquid in the selected text |
+| Wrap button | A **Wrap** button that turns line wrapping on and off in the **Source view**. Option: *Wrap long lines* |
+| Highlight current element | Shades the element/section the cursor is inside of in the **Source view**. Option: shade the current Liquid statement light blue |
+| Re-color Liquid syntax | Colors different parts of Liquid in various shades of blue |
+| Indentation | How the Tab, Backspace and Enter keys and paste handle indentation: the Tab key inserts 2 spaces (Shift+Tab outdents), the Backspace key removes a whole indent level, the Enter key indents inside tags and Liquid blocks, and pasted code is re-indented. Option, off by default: split block tags onto 3 lines as you type |
+| Auto-close pairs | Typing an opening character (`( [ { " '`) adds the closing one |
+| Autocomplete | Suggestions as you type in the **Source view**: HTML tags, attribute snippets and entities, CSS properties, values and snippets, JavaScript snippets and suggestions, and Liquid keywords, filters, end tags and variables. Tab or Enter accepts, Esc closes |
+| Triple-click to select contents | Triple-clicking text in the **Source view** selects an element's contents, or an attribute's value |
+| Lint HTML, CSS and JavaScript | Underlines HTML, CSS and JavaScript errors in the **Source view**. Hover over an underline for details |
+| Check Liquid tags | Underlines Liquid errors in the **Source view**. Hover over an underline for details |
+| Hover docs | Hover HTML, CSS or JavaScript in the **Source view** to see its MDN docs. Options: which languages, how much detail, and which parts to show (description, browser support, syntax, CSS selector specificity, links) |
 
 ### Utilities
 
 | Feature | What it does |
 |---|---|
-| Insert between blocks | In the portal editor, hover the space between two blocks, or above the first or below the last, for a **+** button. Click it and pick a block to add it right there. Also widens the gap between blocks a little |
-| Click to copy record number | On a record, click the record number at the top right to copy it. A hint below it says when it's copied |
-| Impersonate from portal pages | Adds the portal's **Impersonate** button to its view, method and query pages, so you can preview without going back to the portal. On Anonymous/Guest portals, which have no one to impersonate, it just opens the portal |
-| Instance badge | A corner badge with the client's hostname and Slate area. Click it to hide it |
-| Client favicon in header | Shows the client's favicon left of the Slate logo |
+| Instance badge | Adds a corner badge with the client hostname and Slate area. Click to hide |
+| Client favicon in header | Shows the instance's favicon to the left of the Slate logo |
+| Impersonate from portal pages | Adds the portal's **Impersonate** button to all its view, method and query pages |
+| Insert between blocks | In the portal editor, hover between blocks for a **+** button that adds a block there |
+| Click to copy record number | On a record, click the record number at the top right to copy it |
 
 ### Extension
 
 | Feature | What it does |
 |---|---|
-| Update notice | Shows a notice when a new release is out |
+| Update notice | Shows a notice when a new Slate Helper release is out. With the updater installed, **Update now** installs it |
 
 ## Development
 

@@ -100,7 +100,7 @@
     id: 'update-toast',
     group: 'Extension',
     name: 'Update notice',
-    description: 'Shows a notice in the bottom-right corner when a new Slate Helper release is on GitHub. With the updater installed, **Update now** installs it.',
+    description: 'Shows a notice when a new Slate Helper release is out. With the updater installed, **Update now** installs it.',
     defaultEnabled: true,
     areas: '*',
     async init() {
