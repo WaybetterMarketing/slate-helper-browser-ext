@@ -3,7 +3,9 @@
   Source-view playground: a Slate-like CodeMirror 5 editor (htmlmixed + Liquid,
   like test/helpers/codemirror.js) with the extension's MAIN-world scripts
   loaded in manifest order and every page feature on with default options.
-  No CKEditor or FW, so dialog/toolbar features stay idle.
+  No CKEditor or FW, so dialog/toolbar features stay idle. The editor sits in a
+  plain <div class="cke">, as source views do in Slate (source-find-replace
+  looks for that).
 
   URL params:
     ?only=source-indent,source-autoclose   enable just these page features
@@ -30,7 +32,7 @@
 </head>
 <body>
 <div id="features">Loading…</div>
-<textarea id="src"><table width="100%">
+<div class="cke"><textarea id="src"><table width="100%">
   <tr>
     <td>
       <style type="text/css">
@@ -74,7 +76,7 @@
       </script>
     </td>
   </tr>
-</table></textarea>
+</table></textarea></div>
 <script src="/node_modules/codemirror/lib/codemirror.js"></script>
 <script src="/node_modules/codemirror/mode/xml/xml.js"></script>
 <script src="/node_modules/codemirror/mode/css/css.js"></script>

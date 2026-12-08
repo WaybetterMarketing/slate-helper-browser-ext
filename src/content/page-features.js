@@ -112,7 +112,7 @@
     group: "Editing",
     subgroup: "Toolbar buttons",
     name: "Find & replace",
-    description: "Lets both the **Find** (Ctrl+F) and **Replace** (Ctrl+H) buttons work in the **Source view**.",
+    description: "A find and replace panel in the **Source view**, like VS Code's: Ctrl+F or **Find** opens it, Ctrl+H or **Replace** adds the replace row. It stays open, highlighting every match in the text and the scrollbar, and can match case, whole words, a regex, or only the selection.",
   });
 
   page({

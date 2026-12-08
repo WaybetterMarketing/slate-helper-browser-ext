@@ -64,7 +64,7 @@ In an editor's **Source view**. The tab is split into **Toolbar buttons**, **Col
 
 | Feature | What it does |
 |---|---|
-| Find & replace | Lets both the **Find** (Ctrl+F) and **Replace** (Ctrl+H) buttons work in the **Source view** |
+| Find & replace | A find and replace panel like VS Code's. Ctrl+F or **Find** opens it, Ctrl+H or **Replace** adds the replace row. Clicking **Source** puts the cursor in the editor, so Ctrl+F works right away. It stays open until you press Esc, highlighting every match in the text and in the scrollbar. Enter and Shift+Enter (or F3 and Shift+F3) go to the next and previous match. Buttons in the panel match case, match whole words, use a regex (`$1` in the replacement for its groups), find only in the selection, and preserve case when replacing. The selected text fills the find box, and the last search and buttons are remembered |
 | Format button | A **Format** button (Shift+Alt+F) formats the current code in the **Source view**. Options, off by default: format with Prettier instead (better Liquid, CSS and JS formatting), also when the **Source view** opens or saves, with your own Prettier config. Prettier's formatting is discarded when the editor closes |
 | Email and Phone link buttons | **Email** and **Phone** buttons for the **Source view** that add links to detected email addresses, phone numbers or Liquid in the selected text |
 | Wrap button | A **Wrap** button that turns line wrapping on and off in the **Source view**. Option: *Wrap long lines* |
