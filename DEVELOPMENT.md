@@ -19,7 +19,8 @@ To log to the console, run `chrome.storage.sync.set({ debug: true })` in the ext
 ```
 manifest.json
 src/
-  background.js                toolbar icon, dev auto-reload, release check, updater calls
+  background.js                toolbar icon, dev auto-reload, release check, updater calls, recents expiry
+  shared/recents-store.js      Recent impersonations storage, loaded by both the isolated world and background.js
   content/                     isolated world
     probe-main.js              (runs in MAIN world) checks for Slate's FW global
     core.js                    SlateHelper namespace, settings, feature registry, DOM/nav hooks
@@ -188,7 +189,9 @@ Settings live in `chrome.storage.sync`, so they follow the browser profile:
 Per-browser data lives in `chrome.storage.local` instead:
 
 - `dismissedRelease`: the release version whose update notice was closed (`update-toast`).
-- `impersonateRecents`: `{ "host": { "<scope>": [{ id, name, lines }] } }`, every record impersonated per Slate instance, most recent first, with no cap (about 150 bytes each, far under the 10 MB `storage.local` quota) (`impersonate-recents`). The scope is the Impersonate dialog's hidden `type` input (`person`, `application`, ...), so a dialog only offers records of its own kind. A record is added when Impersonate is pressed; `name` and `lines` (Ref, Major, DOB...) come from the lookup's dropdown item (`.suggest_item[data-id]`).
+- `recentImpersonations`: `{ "host": { usedAt, lists: { "<scope>": [{ id, name }] } } }`, the records impersonated per Slate instance, most recent first, at most 30 per list (`impersonate-recents`, with its storage logic in `src/shared/recents-store.js`). The scope is the Impersonate dialog's hidden `type` input (`person`, `application`, ...), so a dialog only offers records of its own kind. A record is added when Impersonate is pressed, with its name from the lookup's dropdown item (`.suggest_item[data-id]`). `usedAt` is set when Impersonate is pressed or a recent is clicked. A host whose `usedAt` is more than 30 days old is deleted by `sweep()`, which runs when the feature starts on a page and, in `background.js`, on browser startup, on install or update, and on a daily `chrome.alarms` alarm (whether the feature is on or not).
+  - Only the id and name are stored, because each Slate instance chooses what its lookup dropdown shows (Ref, Major, Term, maybe more) and the markup has no field names to filter by. Once a row is visible (`IntersectionObserver`), the feature searches the dialog's own lookup service (the `service` of its inline `new Suggest({...})` script, same origin only) for the stored name, takes the result with the stored id, and shows its `data` lines as text, at most 4 requests at a time, each aborted after 10 s. Results stay in memory for the page load; a record whose dropdown item was seen on the page needs no request. If Slate returns a different name, the row shows it and the stored name is updated. A record the search doesn't find shows its name only.
+  - Versions up to 0.1.25 stored `impersonateRecents` (`{ "host": { "<scope>": [{ id, name, lines }] } }`, no cap). `sweep()` moves it to `recentImpersonations` without the `lines`, keeping the 30 most recent per list with `usedAt` set to the time of the move, then removes the old key.
 
 ## Adding a feature
 

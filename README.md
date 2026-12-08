@@ -54,7 +54,7 @@ Every feature starts on. Your settings sync with your browser profile.
 | Keep editor open after Save | Pressing **Save** in a block's editor saves without closing it. Adds a **Save & Close** button for the old behavior |
 | Link dialog shortcuts | Shortcuts in the editor's **Link** dialog: adds an **Open in new tab** button, and pressing the Tab key in the **URL** field opens the **Target** tab |
 | Impersonate on pick | In an **Impersonate** dialog, picking a record impersonates it without pressing **Impersonate** |
-| Recent impersonations | In an **Impersonate** dialog, lets you select from a list of every record you've impersonated on this Slate instance |
+| Recent impersonations | In an **Impersonate** dialog, lists the last 30 records you impersonated on this Slate instance. Each record's details come from Slate when the list is shown, and only its name and ID are saved. **Clear** empties the list, and an instance's list is deleted after 30 days without an impersonation |
 | Double-click to pick query parts | Double-click an item in an **Insert Query Part** dialog to pick it and press **Continue** in one step |
 | Delete registrations in one step | A **Delete** button in a registered form response's popup cancels and deletes it in one step |
 

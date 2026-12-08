@@ -1,3 +1,5 @@
+importScripts('/src/shared/recents-store.js');
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg?.type === 'slate-helper:status' && sender.tab?.id != null) {
     setActiveIcon(sender.tab.id, msg.active).catch(() => {}); // the tab may be gone
@@ -108,6 +110,29 @@ async function latestRelease(fresh = false) {
   await chrome.storage.local.set({ latestRelease: latest });
   return latest;
 }
+
+// --- Recent impersonations -----------------------------------------------------
+// Deletes the records of Slate instances whose Impersonate dialog hasn't been
+// used for 30 days, and moves data from versions up to 0.1.25 over without its
+// detail lines (src/shared/recents-store.js). Runs when the browser starts,
+// when the extension is installed or updated, and daily for browsers that stay
+// open, whether impersonate-recents is on or not. Chrome may clear alarms on
+// restart, so the alarm is set up again on startup.
+const RECENTS_ALARM = 'recent-impersonations-sweep';
+
+const sweepRecents = () =>
+  globalThis.SlateHelper.recentsStore.sweep().catch((err) => console.warn('[Slate Helper] recents sweep failed', err));
+
+async function startRecentsSweep() {
+  await sweepRecents();
+  if (!(await chrome.alarms.get(RECENTS_ALARM))) chrome.alarms.create(RECENTS_ALARM, { periodInMinutes: 24 * 60 });
+}
+
+chrome.runtime.onStartup.addListener(startRecentsSweep);
+chrome.runtime.onInstalled.addListener(startRecentsSweep);
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === RECENTS_ALARM) sweepRecents();
+});
 
 // --- Updater -------------------------------------------------------------------
 // An extension can't write to its own folder, so "Update now" asks the native

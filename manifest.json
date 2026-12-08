@@ -9,7 +9,7 @@
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
-  "permissions": ["storage", "activeTab", "scripting", "nativeMessaging"],
+  "permissions": ["storage", "activeTab", "scripting", "nativeMessaging", "alarms"],
   "host_permissions": ["http://*/*", "https://*/*"],
   "background": {
     "service_worker": "src/background.js"
@@ -56,6 +56,7 @@
       "matches": ["http://*/*", "https://*/*"],
       "js": [
         "src/content/core.js",
+        "src/shared/recents-store.js",
         "src/content/detect.js",
         "src/content/features/instance-badge.js",
         "src/content/features/instance-favicon.js",
