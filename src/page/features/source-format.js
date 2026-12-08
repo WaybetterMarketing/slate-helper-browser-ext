@@ -111,6 +111,89 @@
     return output.length;
   };
 
+  // What Slate's tidying (CKEditor) changes besides layout, on top of LAYOUT:
+  // quotes around attribute values and the / in <br />. It also lowercases
+  // tag names, so the text is compared lowercased.
+  const TIDY_LAYOUT = /[\s;,'"/]/;
+  // Lengths of the text around the cursor that findCursor looks for, longest first.
+  const ANCHORS = [32, 16, 8];
+
+  /** text's characters that aren't TIDY_LAYOUT, lowercased, and where each one ends in text. */
+  const tidyStream = (text) => {
+    let chars = '';
+    const ends = [];
+    for (let i = 0; i < text.length; i += 1) {
+      if (!TIDY_LAYOUT.test(text[i])) {
+        chars += text[i].toLowerCase();
+        ends.push(i + 1);
+      }
+    }
+    return { chars, ends };
+  };
+
+  /**
+   * Where cursor (an offset in input) lands in Slate's tidied output. Counting
+   * characters like mapCursor drifts here, since CKEditor also rewrites
+   * entities and drops empty tags, so this looks for the text just before the
+   * cursor (or else just after it) in the output, the occurrence nearest to
+   * where counting puts it, trying shorter pieces until one is found. A cursor
+   * in a line's indentation goes before the line's first character; otherwise
+   * it goes after the character it followed.
+   */
+  const findCursor = (input, output, cursor) => {
+    const before = tidyStream(input.slice(0, cursor)).chars;
+    const after = tidyStream(input.slice(cursor)).chars;
+    const out = tidyStream(output);
+    const estimate = before.length;
+    // Characters of out.chars before the cursor, for the occurrence of key
+    // nearest estimate; shift is where the cursor is relative to the key.
+    const nearest = (key, shift) => {
+      let best = -1;
+      for (let i = out.chars.indexOf(key); i !== -1; i = out.chars.indexOf(key, i + 1)) {
+        const at = i + shift;
+        if (best === -1 || Math.abs(at - estimate) < Math.abs(best - estimate)) best = at;
+        if (at > estimate) break;
+      }
+      return best;
+    };
+    let count = -1;
+    for (const length of ANCHORS) {
+      if (before.length >= length) count = nearest(before.slice(-length), length);
+      if (count === -1 && after.length >= length) count = nearest(after.slice(0, length), 0);
+      if (count !== -1) break;
+    }
+    if (count === -1) count = Math.min(estimate, out.chars.length);
+    const inIndent = /\n[ \t]*$/.test(input.slice(0, cursor));
+    if (inIndent && count < out.ends.length) return out.ends[count] - 1;
+    return count ? out.ends[count - 1] : 0;
+  };
+
+  /** How far the cursor's line is from the top of cm's visible area, in pixels. */
+  const cursorRow = (cm) => cm.cursorCoords(null, 'local').top - cm.getScrollInfo().top;
+
+  /**
+   * Scroll cm so the cursor's line is row pixels from the top of the visible
+   * area (where it was before formatting), or as close as fits with it on
+   * screen. Scrolls sideways only if the cursor would be out of view.
+   */
+  const scrollToRow = (cm, row) => {
+    const { top, bottom, left } = cm.cursorCoords(null, 'local');
+    const info = cm.getScrollInfo();
+    const y = top - Math.max(0, Math.min(row, info.clientHeight - (bottom - top)));
+    const visible = left >= info.left && left <= info.left + info.clientWidth - 4;
+    cm.scrollTo(visible ? null : Math.max(0, left - info.clientWidth / 2), y);
+  };
+
+  /** Replace cm's text with result's and put the cursor back on the same screen row. */
+  const applyFormatted = (cm, result) => {
+    const row = cursorRow(cm);
+    cm.operation(() => {
+      cm.replaceRange(result.text, { line: 0, ch: 0 }, { line: cm.lastLine() }, '+format');
+      cm.setCursor(cm.posFromIndex(result.cursor));
+    });
+    scrollToRow(cm, row);
+  };
+
   /**
    * Format text with Prettier: { text, cursor }, or throws with a message for
    * the person (Prettier's, with its line number). A ConfigError means the
@@ -147,20 +230,20 @@
   // Slate's own tidying: a round trip through CKEditor's WYSIWYG view.
   const ckeditorFormat = async (editor) => {
     const cm = codeMirrorOf(editor);
-    const line = cm.getCursor().line;
-    const { top } = cm.getScrollInfo();
     const data = cm.getValue();
+    const cursor = cm.indexFromPos(cm.getCursor());
+    const row = cursorRow(cm);
     await modeSwitch(editor, 'wysiwyg');
     await new Promise((resolve) => editor.setData(data, { callback: resolve }));
     editor[ROUND_TRIP] = true;
     await modeSwitch(editor, 'source');
-    // Line numbers shift when formatting, so this lands close to, not exactly
-    // at, where you were.
+    // A new CodeMirror: put the cursor at the same spot in the tidied text,
+    // on the same screen row.
     const formatted = codeMirrorOf(editor);
     if (formatted) {
       formatted.focus();
-      formatted.setCursor({ line: Math.min(line, formatted.lineCount() - 1), ch: 0 });
-      formatted.scrollTo(null, top);
+      formatted.setCursor(formatted.posFromIndex(findCursor(data, formatted.getValue(), cursor)));
+      scrollToRow(formatted, row);
     }
     return formatted;
   };
@@ -200,12 +283,7 @@
         // that as written rather than failing.
         notice(cm, 'No changes. (Prettier leaves HTML it can\'t parse, like unclosed tags, as written.)');
       } else {
-        const { top } = cm.getScrollInfo();
-        cm.operation(() => {
-          cm.replaceRange(result.text, { line: 0, ch: 0 }, { line: cm.lastLine() }, '+format');
-          cm.setCursor(cm.posFromIndex(result.cursor));
-          cm.scrollTo(null, top);
-        });
+        applyFormatted(cm, result);
       }
       cm.focus();
     } finally {
@@ -288,12 +366,7 @@
       return;
     }
     if (!cm.getWrapperElement().isConnected || !cm.isClean(generation) || result.text === text) return;
-    const { top } = cm.getScrollInfo();
-    cm.operation(() => {
-      cm.replaceRange(result.text, { line: 0, ch: 0 }, { line: cm.lastLine() }, '+format');
-      cm.setCursor(cm.posFromIndex(result.cursor));
-      cm.scrollTo(null, top);
-    });
+    applyFormatted(cm, result);
   }));
 
   // A Save waiting for Prettier (another click meanwhile is the same save).

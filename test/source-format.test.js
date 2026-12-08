@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { sleep } from './helpers/load.js';
-import { CodeMirror, press, provideFormatTools, setupEditor } from './helpers/codemirror.js';
+import { CodeMirror, press, provideFormatTools, setupEditor, setValue, show } from './helpers/codemirror.js';
 
 // No CKEditor here, so this is the plain-CodeMirror path (Shift+Alt+F); Slate's
 // own tidying (a round trip through CKEditor) needs a real Slate editor.
@@ -211,6 +211,37 @@ describe('source-format', () => {
     await vi.waitFor(() => expect(cm.getWrapperElement().querySelector('.slate-helper-notice')).not.toBeNull());
     expect(cm.getWrapperElement().querySelector('.slate-helper-notice').textContent).toContain('trailingComma');
     expect(cm.getValue()).toBe(value);
+  });
+
+  it("puts the cursor back at the same text after Slate's tidying", async () => {
+    // A stand-in for CKEditor's round trip: a new CodeMirror with tidy(data).
+    const tidyFormat = async (value, tidy) => {
+      await boot({});
+      const { cm, editor } = openSource('');
+      setValue(cm, value);
+      let data;
+      editor.setData = (d, { callback }) => { data = d; callback(); };
+      editor.setMode = (mode, callback) => {
+        editor.mode = mode;
+        const cke = editor.container.$;
+        cke.querySelector('.CodeMirror')?.remove();
+        if (mode === 'source') CodeMirror(cke, { mode: 'liquid', value: tidy(data), indentUnit: 2 });
+        callback();
+      };
+      await sleep(50); // the watcher has added Shift+Alt+F
+      press(cm, 'Shift-Alt-F');
+      await vi.waitFor(() => expect(editor.container.$.querySelector('.CodeMirror').CodeMirror).not.toBe(cm));
+      return show(editor.container.$.querySelector('.CodeMirror').CodeMirror);
+    };
+    // It drops the empty <p>, lowercases tags and adds the / in <br />, so
+    // counting characters alone would land early.
+    expect(await tidyFormat('<DIV><p>one</p><p></p><p>two<BR>x‸y</p></DIV>', () => (
+      '<div>\n<p>one</p>\n\n<p>two<br />\nxy</p>\n</div>\n'
+    ))).toBe('<div>\n<p>one</p>\n\n<p>two<br />\nx‸y</p>\n</div>\n');
+    // A cursor in a line's indentation goes to the start of that line's text.
+    expect(await tidyFormat('<div>\n<p>a</p>\n‸    <p>b</p>\n</div>', () => (
+      '<div>\n  <p>a</p>\n  <p>b</p>\n</div>\n'
+    ))).toBe('<div>\n  <p>a</p>\n  ‸<p>b</p>\n</div>\n');
   });
 
   it('with onSave, formats the source view and then saves it', async () => {
