@@ -19,7 +19,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $HostName = 'com.waybetter.slate_helper'
-$Repo = 'nickesc-wb/slate-helper-browser-ext'
+$Repo = 'WaybetterMarketing/slate-helper-browser-ext'
 $InstallDir = Join-Path $env:LOCALAPPDATA 'SlateHelper\updater'
 # Chromium-based browsers read Chrome's key or Chromium's (Brave's binary names both).
 $RegistryKeys = @(

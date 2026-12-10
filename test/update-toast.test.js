@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadScripts } from './helpers/load.js';
 
-const RELEASE = { version: '0.2.0', url: 'https://github.com/nickesc-wb/slate-helper-browser-ext/releases/tag/v0.2.0' };
+const RELEASE = { version: '0.2.0', url: 'https://github.com/WaybetterMarketing/slate-helper-browser-ext/releases/tag/v0.2.0' };
 
 // Loads the feature against a stubbed chrome.* and returns it. updater is the
 // background's answer to slate-helper:updater; update to slate-helper:update.

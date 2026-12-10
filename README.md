@@ -9,7 +9,7 @@ A browser extension that improves Technolutions Slate's admin UI. It works on an
 1. Open PowerShell and run:
 
    ```powershell
-   irm https://raw.githubusercontent.com/nickesc-wb/slate-helper-browser-ext/main/updater/get.ps1 | iex
+   irm https://raw.githubusercontent.com/WaybetterMarketing/slate-helper-browser-ext/main/updater/get.ps1 | iex
    ```
 
    This installs Slate Helper to `%USERPROFILE%\Slate Helper`, sets up one-click updates and automatically copies the folder path to your clipboard.
@@ -21,7 +21,7 @@ To install somewhere else, set `$env:SLATE_HELPER_DIR` before step 1.
 
 ### By hand
 
-1. Download `slate-helper-<version>.zip` from [Releases](https://github.com/nickesc-wb/slate-helper-browser-ext/releases).
+1. Download `slate-helper-<version>.zip` from [Releases](https://github.com/WaybetterMarketing/slate-helper-browser-ext/releases).
 2. Unzip it to a folder you'll keep.
 3. Go to `chrome://extensions` and turn on **Developer mode**.
 4. Click **Load unpacked** and pick the folder.

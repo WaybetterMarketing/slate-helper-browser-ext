@@ -93,7 +93,7 @@ function injectVendor(sender, name) {
 // The newest GitHub release, for the update toast. Cached so page loads don't
 // run into GitHub's 60 requests/hour limit for unauthenticated calls. fresh
 // skips the cache (the popup's "Check for updates") and re-caches the result.
-const RELEASES_API = 'https://api.github.com/repos/nickesc-wb/slate-helper-browser-ext/releases/latest';
+const RELEASES_API = 'https://api.github.com/repos/WaybetterMarketing/slate-helper-browser-ext/releases/latest';
 const RELEASE_CHECK_MS = 60 * 60 * 1000;
 
 async function latestRelease(fresh = false) {

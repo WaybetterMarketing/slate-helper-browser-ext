@@ -1,6 +1,6 @@
 # One-line install for Windows, from PowerShell:
 #
-#   irm https://raw.githubusercontent.com/nickesc-wb/slate-helper-browser-ext/main/updater/get.ps1 | iex
+#   irm https://raw.githubusercontent.com/WaybetterMarketing/slate-helper-browser-ext/main/updater/get.ps1 | iex
 #
 # Downloads the latest release into "%USERPROFILE%\Slate Helper" (or
 # $env:SLATE_HELPER_DIR), updating it in place if it's already there, runs
@@ -16,7 +16,7 @@
   $ProgressPreference = 'SilentlyContinue' # Invoke-WebRequest's progress bar is slow
   [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-  $repo = 'nickesc-wb/slate-helper-browser-ext'
+  $repo = 'WaybetterMarketing/slate-helper-browser-ext'
   $dir = if ($env:SLATE_HELPER_DIR) { $env:SLATE_HELPER_DIR } else { Join-Path $HOME 'Slate Helper' }
   if (Test-Path (Join-Path $dir '.git')) { throw "$dir is a git checkout. Update it with git pull." }
 
