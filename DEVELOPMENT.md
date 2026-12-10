@@ -37,7 +37,7 @@ src/
   vendor/source-tools.js       generated bundle of the HTML/CSS language tools, loaded on demand
   vendor/js-tools.js           generated bundle of the JavaScript language service, loaded on demand
   vendor/format-tools.js       generated bundle of Prettier and its Liquid plugin, loaded on demand
-  vendor/carbon-icons/         Carbon icons (Apache 2.0) copied into the toolbar buttons
+  vendor/carbon-icons/         Carbon icons (Apache 2.0) copied into the toolbar buttons and find & replace
   vendor/codicons/             VS Code codicons (CC BY 4.0) copied into the find & replace panel
 tools/                         build script for src/vendor/ (dev only)
 updater/                       Windows updater: native messaging host + installer (in the release zip)
@@ -197,7 +197,7 @@ Email and Phone (`source-contact-links`, both shown while it's on) are greyed ou
 - **Scrollbar:** a `pointer-events: none` overlay on CodeMirror's native vertical scrollbar, shown while that scrollbar is, with one tick per pixel row (`heightAtLine` scaled to the scrollbar's track) in the bar's right half, so the thumb still shows, and the current match across the whole bar in a darker color. On Windows and Linux a bar at least 15px wide (the classic 17px kind) is taken to have arrow buttons as tall as it is wide, which the track leaves out; the thin 11px bars of Windows 11 browsers have none. Redrawn after CodeMirror's `update` and `refresh`.
 - **Remembered:** the find and replace text and the Match case, Whole word, Regex and Preserve case toggles are kept in the page's `localStorage` (`slate-helper-find`, so per Slate site) and read again on each open. Find in selection always starts off. The selection fills the find box (escaped in regex mode), unless it's already the current match.
 
-The panel's controls start from `all: unset` because Slate's button and textarea CSS would reach them, and the buttons cancel `mousedown` so clicking one leaves the focus in the find box. **Replace** and **Replace all** are text buttons; the other icons are VS Code's codicons (CC BY 4.0); the original SVGs and the license are in `src/vendor/codicons/`, and their insides are copied into `ICONS`. The playground's editor sits in a plain `<div class="cke">` so the panel shows up there.
+The panel's controls start from `all: unset` because Slate's button and textarea CSS would reach them, and the buttons cancel `mousedown` so clicking one leaves the focus in the find box. **Replace** and **Replace all** are text buttons. Find in selection's icon is Carbon's `text--selection` (in `CARBON`, from `src/vendor/carbon-icons/`); the others are VS Code's codicons (CC BY 4.0), whose original SVGs and license are in `src/vendor/codicons/` and whose insides are copied into `ICONS`. The playground's editor sits in a plain `<div class="cke">` so the panel shows up there.
 
 ### Settings
 
