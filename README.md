@@ -57,6 +57,7 @@ Every feature starts on. Your settings sync with your browser profile.
 | Recent impersonations | In an **Impersonate** dialog, lists the last 30 records you impersonated on this Slate instance. Each record's details come from Slate when the list is shown, and only its name and ID are saved. **Clear** empties the list, and an instance's list is deleted after 30 days without an impersonation |
 | Double-click to pick query parts | Double-click an item in an **Insert Query Part** dialog to pick it and press **Continue** in one step |
 | Delete registrations in one step | A **Delete** button in a registered form response's popup cancels and deletes it in one step |
+| Copy subquery name, type and aggregate | Ctrl+C and Ctrl+V in a subquery's **Edit Part** dialog also copy its **Name** (if the other dialog's is empty), **Type** (with **Category** and **Base**), **Aggregate** and the fields under it, between tabs of the same Slate instance |
 
 ### Editing
 

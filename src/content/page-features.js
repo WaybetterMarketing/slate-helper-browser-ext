@@ -108,6 +108,15 @@
   });
 
   page({
+    id: "subquery-copy-paste",
+    group: "Dialogs",
+    subgroup: "Forms & queries",
+    name: "Copy subquery name, type and aggregate",
+    description:
+      "Ctrl+C and Ctrl+V in a subquery's **Edit Part** dialog also copy its **Name** (if the other is empty), **Type** (with **Category** and **Base**), **Aggregate** and the fields under it.",
+  });
+
+  page({
     id: "source-find-replace",
     group: "Editing",
     subgroup: "Toolbar buttons",
