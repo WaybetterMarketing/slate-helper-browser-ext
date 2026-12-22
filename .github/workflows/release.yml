@@ -1,8 +1,8 @@
 # On every push to main, if manifest.json has a version that hasn't been
 # released yet: run the tests, upload the extension to the Chrome Web Store and
 # submit it for review, then tag the commit v<version> and publish a GitHub
-# Release with the same zip and generated notes (the "What's new" note links
-# there). Pushes that keep the same version do nothing.
+# Release with the same zip. Its notes list the commit messages since the last
+# release (the "What's new" note links there). Pushes that keep the same version do nothing.
 #
 # The store steps need, in the repo's settings (Secrets and variables, Actions):
 #   secret   CWS_SERVICE_ACCOUNT_KEY  JSON key of the service account added in
@@ -30,6 +30,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # every commit and tag, for the release notes
 
       - name: Check for a new version
         id: version
@@ -97,11 +99,17 @@ jobs:
           fi
           curl -sS --fail-with-body -X POST -H "$auth" -H "Content-Type: application/json" -d '{}' "${api}/v2/${ITEM}:publish"
 
+      # The notes are the commit messages (first lines) since the newest
+      # earlier release tag, oldest first, without merge commits.
       - name: Publish the GitHub release
         if: steps.version.outputs.new == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
+          previous=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
+          range=${previous:+${previous}..}HEAD
+          git log "$range" --no-merges --reverse --pretty='- %s' > dist/notes.md
+          cat dist/notes.md
           gh release create "v${VERSION}" "dist/slate-helper-${VERSION}.zip" \
-            --target "${GITHUB_SHA}" --title "Slate Helper ${VERSION}" --generate-notes
+            --target "${GITHUB_SHA}" --title "Slate Helper ${VERSION}" --notes-file dist/notes.md
