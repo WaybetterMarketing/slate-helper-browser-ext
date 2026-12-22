@@ -42,6 +42,7 @@
         "src/page/features/source-format.js",
         "src/page/features/source-element-highlight.js",
         "src/page/features/source-liquid-colors.js",
+        "src/page/features/source-color-picker.js",
         "src/page/features/source-triple-click.js",
         "src/page/features/source-wrap-button.js",
         "src/page/features/source-contact-links.js",

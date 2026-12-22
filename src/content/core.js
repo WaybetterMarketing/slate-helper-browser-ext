@@ -47,7 +47,7 @@
   // Headings inside a tab, in order. Features without a subgroup go last.
   SH.SUBGROUPS = {
     Dialogs: ['Editors', 'Impersonate', 'Forms & queries'],
-    Editing: ['Toolbar buttons', 'Coloring', 'Coding', 'Checks & docs'],
+    Editing: ['Toolbar buttons', 'Coloring', 'Coding', 'Checks & docs', 'Extras'],
   };
 
   // Libraries in src/vendor/ that page features may load on demand (SHP.load).

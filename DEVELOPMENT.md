@@ -203,6 +203,12 @@ Email and Phone (`source-contact-links`, both shown while it's on) are greyed ou
 
 The panel's controls start from `all: unset` because Slate's button and textarea CSS would reach them, and the buttons cancel `mousedown` so clicking one leaves the focus in the find box. **Replace** and **Replace all** are text buttons. Find in selection's icon is Carbon's `text--selection` (in `CARBON`, from `src/vendor/carbon-icons/`); the others are VS Code's codicons (CC BY 4.0), whose original SVGs and license are in `src/vendor/codicons/` and whose insides are copied into `ICONS`. The playground's editor sits in a plain `<div class="cke">` so the panel shows up there.
 
+### Color picker
+
+`source-color-picker` finds colors with `SHP.colors.find(text, { js })` on the Liquid-masked text (`SHP.cm.maskLiquid`, so `#{{ x }}` or `rgb({{ r }}, 0, 0)` isn't a color): declaration values in `<style>` (comments blanked; a "value" followed by `{` is a selector like `a:not(#abc)` and is skipped), `style` attributes, the whole value of color attributes (`bgcolor`, `color`, `text`, `link`, `vlink`, `alink`, `fill`, `stroke`, `stop-color`, `flood-color`, `lighting-color`, `bordercolor`), JavaScript strings (a whole-string color, hex and `rgb()`/`hsl()` anywhere, named colors only as a declaration value like `'color: red'`; the `js` option) and Liquid strings that are a hex or function color. `SHP.colors.parse` reads hex (3, 4, 6, 8 digits), `rgb[a]()`/`hsl[a]()` in comma and space syntax, the 148 named colors and `transparent`, and records how it was written; `SHP.colors.format` writes a color back the same way (short hex only when it fits, upper case kept, `rgb` becomes `rgba` when comma syntax gains transparency, a named color stays named only while it's exactly that color, else hex).
+
+Each color gets a `setBookmark` widget (`insertLeft`, `handleMouseEvents`) rebuilt 30 ms after `changes`, keeping bookmarks whose offset and text still match. Clicking one opens the picker (`SHP.colors.open(cm, from, to, anchor)`), a `position: fixed` popover on `document.body` styled from `all: unset`. Every change rewrites the color's text with the origin `*slate-helper-color-<n>`, so one picker session is one undo step. The header shows the color in its output format; clicking it cycles hex, rgb, hsl. The text box takes any color `parse` reads. It closes on Enter or Esc (stopped so Slate's dialog stays open), a click elsewhere, scrolling, or an edit that isn't its own.
+
 ### Settings
 
 Settings live in `chrome.storage.sync`, so they follow the browser profile:

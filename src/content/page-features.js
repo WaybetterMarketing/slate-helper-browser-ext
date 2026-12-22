@@ -186,6 +186,15 @@
   });
 
   page({
+    id: "source-color-picker",
+    group: "Editing",
+    subgroup: "Extras",
+    name: "Color picker",
+    description: "Shows a small swatch before each color in the **Source view**. Click it to pick a new color.",
+    options: [opt("js", "Also in JavaScript strings")],
+  });
+
+  page({
     id: "source-indent",
     group: "Editing",
     subgroup: "Coding",

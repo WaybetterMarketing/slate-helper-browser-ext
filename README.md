@@ -61,7 +61,7 @@ Every feature starts on. Your settings sync with your browser profile.
 
 ### Editing
 
-In an editor's **Source view**. The tab is split into **Toolbar buttons**, **Coloring**, **Coding** and **Checks & docs**.
+In an editor's **Source view**. The tab is split into **Toolbar buttons**, **Coloring**, **Coding**, **Checks & docs** and **Extras**.
 
 | Feature | What it does |
 |---|---|
@@ -78,6 +78,7 @@ In an editor's **Source view**. The tab is split into **Toolbar buttons**, **Col
 | Lint HTML, CSS and JavaScript | Underlines HTML, CSS and JavaScript errors in the **Source view**. Hover over an underline for details |
 | Check Liquid tags | Underlines Liquid errors in the **Source view**. Hover over an underline for details |
 | Hover docs | Hover HTML, CSS or JavaScript in the **Source view** to see its MDN docs. Options: which languages, how much detail, and which parts to show (description, browser support, syntax, CSS selector specificity, links) |
+| Color picker | Shows a small swatch before each color in the **Source view** (in `<style>`, `style` and color attributes like `bgcolor`, JavaScript strings and Liquid strings). Click it to pick a new color with a shade square and hue and opacity sliders, or type one. The color keeps the format it was written in (hex, `rgb()`, `hsl()`); click the color at the top to switch formats, or the right end to go back to the original. Option: *Also in JavaScript strings* |
 
 ### Utilities
 
