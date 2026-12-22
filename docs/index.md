@@ -1,3 +1,9 @@
+---
+title: Waybetter Slate Helper
+---
+
+<img src="icon.png" alt="" width="64" height="64">
+
 # Waybetter Slate Helper
 
 A Chrome extension that improves the admin screens of Technolutions Slate for Waybetter Marketing staff. It works on any client's Slate instance and keeps its data in your browser.
