@@ -43,8 +43,8 @@
     note.id = 'slate-helper-second-copy';
     note.setAttribute('role', 'status');
     const text = document.createElement('p');
-    text.textContent = 'Another copy of Slate Helper is also running, so every feature runs twice. '
-      + 'On the Extensions page, remove the Slate Helper marked Unpacked extension.';
+    text.textContent = 'An old copy of Slate Helper is also running, so every feature runs twice. '
+      + 'On the Extensions page, remove the one called Slate Helper, marked Unpacked extension.';
     const buttons = document.createElement('div');
     const open = document.createElement('button');
     open.type = 'button';

@@ -1,13 +1,13 @@
-# Slate Helper
+# Waybetter Slate Helper
 
-A browser extension that improves Technolutions Slate's admin UI. It works on any client's Slate instance, in Chrome, Brave and Edge.
+A browser extension that improves Technolutions Slate's admin UI. It works on any client's Slate instance, in Chrome, Brave and Edge. Made by Waybetter Marketing; not affiliated with or endorsed by Technolutions.
 
 ## Install
 
-If your work Chrome profile already shows the Slate Helper icon, your admin installed it for you and you're done. Otherwise:
+If your work Chrome profile already shows the Waybetter Slate Helper icon, your admin installed it for you and you're done. Otherwise:
 
 1. In Chrome, sign in with your work Google account.
-2. Open the [Slate Helper listing](LISTING_URL) in the Chrome Web Store. Only accounts in our Google Workspace can see it.
+2. Open the [Waybetter Slate Helper listing](LISTING_URL) in the Chrome Web Store. Only accounts in our Google Workspace can see it.
 3. Click **Add to Chrome**.
 
 ### Coming from the unpacked version
@@ -27,19 +27,19 @@ The store version is a separate extension, so it starts with the default setting
 
 ## Update
 
-Chrome updates Slate Helper by itself. After an update, Slate pages show a short note with a link to what's new.
+Chrome updates Waybetter Slate Helper by itself. After an update, Slate pages show a short note with a link to what's new.
 
 ## Use
 
 - Click the toolbar icon to switch features and their options on or off. Reload the Slate page to apply changes.
-- A green dot on the icon means Slate Helper is active on the current page.
+- A green dot on the icon means Waybetter Slate Helper is active on the current page.
 - If it misreads a site, set **This site** in the popup to **On** or **Off**. **Auto** goes back to detecting.
 
 Every feature starts on. Your settings sync with your browser profile.
 
 ### Move your settings
 
-To take your settings to another browser profile or a new install of Slate Helper:
+To take your settings to another browser profile or a new install of Waybetter Slate Helper:
 
 1. In the popup, click **Settings** at the bottom.
 2. Under **Export settings**, click **Download file**. This saves `slate-helper-settings.json`.
@@ -98,7 +98,7 @@ In an editor's **Source view**. The tab is split into **Toolbar buttons**, **Col
 
 | Feature | What it does |
 |---|---|
-| What's new note | After Slate Helper updates, shows a note once with a link to what changed |
+| What's new note | After Waybetter Slate Helper updates, shows a note once with a link to what changed |
 
 ## Development
 

@@ -29,7 +29,7 @@
 
       const badge = document.createElement('div');
       badge.id = 'slate-helper-instance-badge';
-      badge.title = 'Slate Helper: click to hide';
+      badge.title = 'Waybetter Slate Helper: click to hide';
       badge.textContent = `${ctx.host} · ${ctx.area}`;
       badge.addEventListener('click', () => badge.remove());
       document.body.appendChild(badge);

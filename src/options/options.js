@@ -33,10 +33,10 @@
     try {
       file = JSON.parse(text);
     } catch {
-      throw new Error("This file isn't a Slate Helper settings file (it isn't valid JSON).");
+      throw new Error("This file isn't a Waybetter Slate Helper settings file (it isn't valid JSON).");
     }
     if (!isObject(file) || file.app !== APP || !isObject(file.settings)) {
-      throw new Error("This file isn't a Slate Helper settings file.");
+      throw new Error("This file isn't a Waybetter Slate Helper settings file.");
     }
     const { features = {}, siteOverrides = {} } = file.settings;
     if (!isObject(features) || !isObject(siteOverrides)) {
@@ -45,12 +45,12 @@
     for (const [key, value] of Object.entries(features)) {
       const okValue = typeof value === 'boolean' || typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value));
       if (!FEATURE_KEY.test(key) || !okValue) {
-        throw new Error(`This settings file has a setting Slate Helper can't read ("${key}"), so nothing was imported.`);
+        throw new Error(`This settings file has a setting Waybetter Slate Helper can't read ("${key}"), so nothing was imported.`);
       }
     }
     for (const [host, value] of Object.entries(siteOverrides)) {
       if (!host || (value !== 'on' && value !== 'off')) {
-        throw new Error(`This settings file has a site choice Slate Helper can't read ("${host}"), so nothing was imported.`);
+        throw new Error(`This settings file has a site choice Waybetter Slate Helper can't read ("${host}"), so nothing was imported.`);
       }
     }
     return {

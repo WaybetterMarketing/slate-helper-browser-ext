@@ -269,7 +269,7 @@
         SHP.log('format: Prettier failed', e);
         if (e instanceof ConfigError) {
           // Not Slate's tidying instead: the config is what needs fixing.
-          notice(cm, `Didn't format: check the Prettier config in Slate Helper's popup. ${e.message}`);
+          notice(cm, `Didn't format: check the Prettier config in Waybetter Slate Helper's popup. ${e.message}`);
         } else if (editor) {
           const formatted = await ckeditorFormat(editor);
           if (formatted) notice(formatted, `Couldn't format with Prettier: ${e.message}. Used Slate's basic formatting instead.`);
@@ -316,7 +316,7 @@
         SHP.log('format on open: Prettier failed', e);
         if (!cm.getWrapperElement().isConnected) return;
         notice(cm, e instanceof ConfigError
-          ? `Didn't format on open: check the Prettier config in Slate Helper's popup. ${e.message}`
+          ? `Didn't format on open: check the Prettier config in Waybetter Slate Helper's popup. ${e.message}`
           : `Didn't format with Prettier on open: ${e.message}.`);
         return;
       }
@@ -360,7 +360,7 @@
       SHP.log('format on save: Prettier failed', e);
       if (cm.getWrapperElement().isConnected) {
         notice(cm, e instanceof ConfigError
-          ? `Saved without formatting: check the Prettier config in Slate Helper's popup. ${e.message}`
+          ? `Saved without formatting: check the Prettier config in Waybetter Slate Helper's popup. ${e.message}`
           : `Saved without formatting: ${e.message}.`);
       }
       return;

@@ -43,7 +43,7 @@
       chrome.storage.local.remove('whatsNew');
     };
     const text = document.createElement('span');
-    text.textContent = `Slate Helper was updated to ${version}. `;
+    text.textContent = `Waybetter Slate Helper was updated to ${version}. `;
     const link = document.createElement('a');
     link.href = SH.RELEASE_NOTES_URL + version;
     link.target = '_blank';
@@ -64,7 +64,7 @@
     id: 'update-toast',
     group: 'Extension',
     name: "What's new note",
-    description: 'After Slate Helper updates, shows a note once with a link to what changed.',
+    description: 'After Waybetter Slate Helper updates, shows a note once with a link to what changed.',
     defaultEnabled: true,
     areas: '*',
     async init() {
