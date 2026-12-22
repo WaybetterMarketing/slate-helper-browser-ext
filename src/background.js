@@ -10,18 +10,6 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true; // respond asynchronously
   }
   if (msg?.type === 'slate-helper:inject' && sender.tab?.id != null) injectVendor(sender, msg.name);
-  if (msg?.type === 'slate-helper:latest-release') {
-    latestRelease(msg.fresh).then(sendResponse, () => sendResponse(null));
-    return true;
-  }
-  if (msg?.type === 'slate-helper:updater') {
-    updaterStatus().then(sendResponse);
-    return true;
-  }
-  if (msg?.type === 'slate-helper:update') {
-    update(sender.tab?.id).then(sendResponse);
-    return true;
-  }
 });
 
 // --- Toolbar icon --------------------------------------------------------------
@@ -89,27 +77,16 @@ function injectVendor(sender, name) {
   }).catch((err) => console.warn('[Slate Helper] could not load', name, err));
 }
 
-// --- Latest release ----------------------------------------------------------
-// The newest GitHub release, for the update toast. Cached so page loads don't
-// run into GitHub's 60 requests/hour limit for unauthenticated calls. fresh
-// skips the cache (the popup's "Check for updates") and re-caches the result.
-const RELEASES_API = 'https://api.github.com/repos/WaybetterMarketing/slate-helper-browser-ext/releases/latest';
-const RELEASE_CHECK_MS = 60 * 60 * 1000;
-
-async function latestRelease(fresh = false) {
-  const { latestRelease: cached } = await chrome.storage.local.get('latestRelease');
-  if (!fresh && cached && Date.now() - cached.checkedAt < RELEASE_CHECK_MS) return cached;
-  const res = await fetch(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' } });
-  if (!res.ok) return cached || null;
-  const release = await res.json();
-  const latest = {
-    version: release.tag_name.replace(/^v/, ''),
-    url: release.html_url,
-    checkedAt: Date.now(),
-  };
-  await chrome.storage.local.set({ latestRelease: latest });
-  return latest;
-}
+// --- What's new -----------------------------------------------------------------
+// Chrome updates the extension itself. After an update, the update-toast
+// feature shows a one-time "what's new" note on Slate pages until it's closed.
+// The two keys removed here were the GitHub release check's, before the
+// Chrome Web Store.
+chrome.runtime.onInstalled.addListener(async ({ reason, previousVersion }) => {
+  await chrome.storage.local.remove(['latestRelease', 'dismissedRelease']);
+  const { version } = chrome.runtime.getManifest();
+  if (reason === 'update' && previousVersion !== version) await chrome.storage.local.set({ whatsNew: version });
+});
 
 // --- Recent impersonations -----------------------------------------------------
 // Deletes the records of Slate instances whose Impersonate dialog hasn't been
@@ -134,40 +111,13 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === RECENTS_ALARM) sweepRecents();
 });
 
-// --- Updater -------------------------------------------------------------------
-// An extension can't write to its own folder, so "Update now" asks the native
-// messaging host from updater/ (installed once per machine with install.cmd)
-// to copy the latest release's zip over it. Git checkouts are left to git.
-// After an update the extension reloads, and so does the tab that asked (see
-// onInstalled below).
-const UPDATER_HOST = 'com.waybetter.slate_helper';
-
-const callUpdater = (message) =>
-  chrome.runtime.sendNativeMessage(UPDATER_HOST, message).catch((err) => ({ ok: false, error: err.message }));
-
-/**
- * { available, error }: available when the updater answers and this copy
- * isn't a git checkout; error is Chrome's reason when it didn't answer.
- */
-async function updaterStatus() {
-  const reply = await callUpdater({ type: 'ping' });
-  return { available: !!reply.ok && !reply.git, error: reply.error };
-}
-
-async function update(tabId) {
-  const reply = await callUpdater({ type: 'update' });
-  if (!reply.ok) return reply;
-  if (tabId != null) await chrome.storage.local.set({ devReloadTab: tabId });
-  setTimeout(() => chrome.runtime.reload(), 100); // let the reply reach the caller first
-  return reply;
-}
-
 // --- Dev auto-reload (unpacked installs only) ---------------------------------
 // Chrome only picks up content-script edits when the extension is reloaded. In
 // development, each Slate page load compares the extension's files against
 // what was loaded; if anything changed, the extension reloads itself and then
 // reloads the tab that noticed. Other open tabs are left alone (they may have
-// unsaved work); the popup offers to reload them.
+// unsaved work); the popup offers to reload them. Chrome adds update_url to the
+// manifest of Web Store installs, so this never runs there.
 const IS_DEV = !('update_url' in chrome.runtime.getManifest());
 
 async function filesHash() {

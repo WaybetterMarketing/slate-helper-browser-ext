@@ -1,7 +1,16 @@
 # On every push to main, if manifest.json has a version that hasn't been
-# released yet, tag the commit v<version> and publish a GitHub Release with the
-# extension zipped for "Load unpacked". Pushes that keep the same version do
-# nothing.
+# released yet: run the tests, upload the extension to the Chrome Web Store and
+# submit it for review, then tag the commit v<version> and publish a GitHub
+# Release with the same zip and generated notes (the "What's new" note links
+# there). Pushes that keep the same version do nothing.
+#
+# The store steps need, in the repo's settings (Secrets and variables, Actions):
+#   secret   CWS_SERVICE_ACCOUNT_KEY  JSON key of the service account added in
+#                                     the Developer Dashboard (Account)
+#   variable CWS_PUBLISHER_ID         the publisher's ID (Developer Dashboard)
+#   variable CWS_ITEM_ID              the extension's ID in the store
+# Without CWS_ITEM_ID the store steps are skipped. The store's API can't
+# create an item: upload the first version in the Developer Dashboard.
 name: Release
 
 on:
@@ -47,15 +56,48 @@ jobs:
       - if: steps.version.outputs.new == 'true'
         run: npm test
 
-      # Only what Chrome needs, plus the updater (updater/install.cmd): no
-      # tests, node_modules or dev config.
+      # Only what Chrome needs: no tests, node_modules or dev config.
       - name: Zip the extension
         if: steps.version.outputs.new == 'true'
         run: |
           mkdir -p dist
-          zip -r "dist/slate-helper-${{ steps.version.outputs.version }}.zip" manifest.json icons src updater
+          zip -r "dist/slate-helper-${{ steps.version.outputs.version }}.zip" manifest.json icons src
 
-      - name: Publish the release
+      - name: Get a Chrome Web Store token
+        id: auth
+        if: steps.version.outputs.new == 'true' && vars.CWS_ITEM_ID != ''
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.CWS_SERVICE_ACCOUNT_KEY }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+
+      # Upload, wait while the store processes it, then submit for review.
+      # Chrome rolls it out to installed copies once it's approved.
+      - name: Upload to the Chrome Web Store
+        if: steps.version.outputs.new == 'true' && vars.CWS_ITEM_ID != ''
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+          ITEM: publishers/${{ vars.CWS_PUBLISHER_ID }}/items/${{ vars.CWS_ITEM_ID }}
+          ZIP: dist/slate-helper-${{ steps.version.outputs.version }}.zip
+        run: |
+          api=https://chromewebstore.googleapis.com
+          auth="Authorization: Bearer ${TOKEN}"
+          upload=$(curl -sS --fail-with-body -X POST -H "$auth" -T "$ZIP" "${api}/upload/v2/${ITEM}:upload")
+          echo "$upload"
+          state=$(jq -r '.uploadState' <<< "$upload")
+          for _ in $(seq 1 30); do
+            [ "$state" = "IN_PROGRESS" ] || break
+            sleep 10
+            state=$(curl -sS --fail-with-body -H "$auth" "${api}/v2/${ITEM}:fetchStatus" | jq -r '.lastAsyncUploadState')
+          done
+          if [ "$state" != "SUCCEEDED" ]; then
+            echo "::error::The upload ended in state ${state}."
+            exit 1
+          fi
+          curl -sS --fail-with-body -X POST -H "$auth" -H "Content-Type: application/json" -d '{}' "${api}/v2/${ITEM}:publish"
+
+      - name: Publish the GitHub release
         if: steps.version.outputs.new == 'true'
         env:
           GH_TOKEN: ${{ github.token }}

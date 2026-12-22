@@ -4,37 +4,23 @@ A browser extension that improves Technolutions Slate's admin UI. It works on an
 
 ## Install
 
-### Windows
+If your work Chrome profile already shows the Slate Helper icon, your admin installed it for you and you're done. Otherwise:
 
-1. Open PowerShell and run:
+1. In Chrome, sign in with your work Google account.
+2. Open the [Slate Helper listing](LISTING_URL) in the Chrome Web Store. Only accounts in our Google Workspace can see it.
+3. Click **Add to Chrome**.
 
-   ```powershell
-   irm https://raw.githubusercontent.com/WaybetterMarketing/slate-helper-browser-ext/main/updater/get.ps1 | iex
-   ```
+### Coming from the unpacked version
 
-   This installs Slate Helper to `%USERPROFILE%\Slate Helper`, sets up one-click updates and automatically copies the folder path to your clipboard.
-2. In your browser, go to `chrome://extensions`.
-3. Turn on **Developer mode** (top right).
-4. Click **Load unpacked** and paste the path that was copied by the install script.
+The store version is a separate extension, so it starts with the default settings.
 
-To install somewhere else, set `$env:SLATE_HELPER_DIR` before step 1.
-
-### By hand
-
-1. Download `slate-helper-<version>.zip` from [Releases](https://github.com/WaybetterMarketing/slate-helper-browser-ext/releases).
-2. Unzip it to a folder you'll keep.
-3. Go to `chrome://extensions` and turn on **Developer mode**.
-4. Click **Load unpacked** and pick the folder.
+1. Before you remove the old copy, open its popup, click **Settings**, and under **Export settings** click **Download file**.
+2. Install the store version, then import the file (see Move your settings).
+3. On `chrome://extensions`, remove the old copy. Its card says **Unpacked extension**.
 
 ## Update
 
-When a new release is out, Slate pages show a notice in the bottom-right corner.
-
-- **Installed with the PowerShell command:** click **Update now** in the notice.
-- **Installed by hand on Windows:** double-click `updater\install.cmd` in the extension folder once. The notice then has **Update now**.
-- **Git clone:** run `git pull`.
-
-If you move the folder, run `install.cmd` again. To remove the updater, run `updater\install.cmd -Uninstall`.
+Chrome updates Slate Helper by itself. After an update, Slate pages show a short note with a link to what's new.
 
 ## Use
 
@@ -105,7 +91,7 @@ In an editor's **Source view**. The tab is split into **Toolbar buttons**, **Col
 
 | Feature | What it does |
 |---|---|
-| Update notice | Shows a notice when a new Slate Helper release is out. With the updater installed, **Update now** installs it |
+| What's new note | After Slate Helper updates, shows a note once with a link to what changed |
 
 ## Development
 

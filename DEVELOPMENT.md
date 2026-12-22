@@ -19,7 +19,7 @@ To log to the console, run `chrome.storage.sync.set({ debug: true })` in the ext
 ```
 manifest.json
 src/
-  background.js                toolbar icon, dev auto-reload, release check, updater calls, recents expiry
+  background.js                toolbar icon, dev auto-reload, what's-new flag, recents expiry
   shared/recents-store.js      Recent impersonations storage, loaded by both the isolated world and background.js
   content/                     isolated world
     probe-main.js              (runs in MAIN world) checks for Slate's FW global
@@ -41,8 +41,6 @@ src/
   vendor/carbon-icons/         Carbon icons (Apache 2.0) copied into the toolbar buttons and find & replace
   vendor/codicons/             VS Code codicons (CC BY 4.0) copied into the find & replace panel
 tools/                         build script for src/vendor/ (dev only)
-updater/                       Windows updater: native messaging host + installer (in the release zip)
-                               and get.ps1, the one-line install (served from main)
 ```
 
 ## How it works
@@ -112,33 +110,14 @@ The `onOpen` option (off by default, `requires: 'prettier'`) formats with Pretti
 
 The `onSave` option (off by default, `requires: 'prettier'`) formats with Prettier before a Save in a dialog with a CKEditor in source mode. A capture-phase click listener on `window` runs before any other handler, including Slate's onclick and `editor-keep-open`'s document listener. It catches Slate's Save (the same `FW.Lazy.Commit(this, { cmd: 'save' … })` onclick test as `editor-keep-open`, so not Save as Copy) and `editor-keep-open`'s Save & Close. It holds the click, formats every source-mode CodeMirror in the dialog (`formatForSave`), then clicks the same button again with `window.slateHelperFormattedSave` set, so that click (and Save & Close's own click on Save inside it) goes through untouched. The flag lives on `window` rather than in the closure so that another copy of the listener (each booted runtime in the tests adds one) can't hold the click again. Ctrl+S is a click on a Save button too, from Slate or `editor-keep-open`. More clicks while Prettier runs are swallowed, so they all count as one save. The save always happens: if Prettier fails, takes over 10 seconds (`SAVE_FORMAT_TIMEOUT`), or the text changed while it ran, that editor is saved as it was, with a notice when Prettier failed. A dialog with no source view open saves straight away. As with `onOpen`, the bundle loads as soon as a CKEditor appears. What's saved is Prettier's layout (`getData()` returns the source as it is), but the editor still shows Slate's own layout the next time it opens.
 
-### Updater
+### Chrome Web Store and what's new
 
-An extension can't write to its own folder, so one-click updates go through a [native messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging) host (hence the `nativeMessaging` permission).
+Slate Helper ships as a private Chrome Web Store listing for the company's Google Workspace domain, so Chrome installs and updates it. (It used to be loaded unpacked and updated by a Windows native messaging host in `updater/`, which the store doesn't allow: an extension can't replace its own files.)
 
-`updater/install.ps1` (run through `install.cmd`):
-
-1. Copies `host.ps1` and `host.cmd` to `%LOCALAPPDATA%\SlateHelper\updater`, with a `config.json` naming the extension folder.
-2. Writes the host manifest `com.waybetter.slate_helper.json` there, allowing only this folder's extension ID.
-3. Registers it under HKCU in Chrome's, Chromium's, Brave's and Edge's `NativeMessagingHosts` keys. Brave's binary names both Chrome's and Chromium's.
-
-The installer computes the ID the way Chrome names unpacked extensions: SHA-256 of the folder path (UTF-16, drive letter upper-cased), first 32 hex digits mapped `0-f` to `a-p`.
-
-The background talks to the host with `chrome.runtime.sendNativeMessage`:
-
-- `slate-helper:updater` pings it. The update notice shows **Update now** only if the host answers and the folder isn't a git checkout.
-- `slate-helper:update` asks it to update. The host downloads the latest release zip, mirrors `icons/`, `src/` and `updater/` into the folder (robocopy `/MIR`, so removed files go too), copies `manifest.json` last and refreshes its own `host.ps1`. The background then reloads the extension and the tab that asked.
-
-The host refuses to update a git checkout.
-
-`updater/get.ps1` is the README's one-line install (`irm …/main/updater/get.ps1 | iex`). It downloads the latest release to `%USERPROFILE%\Slate Helper` (or `$env:SLATE_HELPER_DIR`), runs `install.ps1` and copies the path. The command fetches it from `main`, so changes to it go live on push, without a release. It can't open the browser's extensions page: browsers ignore `chrome://` and `brave://` URLs passed in by other programs.
-
-Notes:
-
-- The scripts target Windows PowerShell 5.1 (`powershell.exe`).
-- The host must write nothing to stdout except its reply.
-- `.gitattributes` keeps `*.cmd` and `*.ps1` at CRLF so the zip built on Linux has Windows line endings.
-- To try the host without a browser, send it a length-prefixed JSON message (`{"type":"ping"}`) on stdin, the way Chrome does.
+- `update-toast` is the *What's new note*: on `chrome.runtime.onInstalled` with reason `update`, `background.js` stores the new version in `chrome.storage.local.whatsNew`. The next Slate page shows a note linking to that version's GitHub release (`SH.RELEASE_NOTES_URL`), until it's closed or the link is followed. A stored version other than the running one is ignored. If the repo goes private, the link only works for people with access to it.
+- Dev auto-reload only runs in unpacked copies: Chrome adds `update_url` to the manifest of store installs, and `IS_DEV` checks for it.
+- The extension asks for every site (`http://*/*`, `https://*/*`) because it has to work on any client's Slate domain; the listing explains why. `activeTab` isn't needed: host access already covers the popup's messages to the tab and the vendor injection.
+- Settings in `chrome.storage.sync` belong to the extension ID, so moving from an unpacked copy to the store build starts from the defaults. The **Settings** page's export and import (see Settings) carries them over.
 
 ### Portal editor insert
 
@@ -228,7 +207,7 @@ Import refuses a file that isn't ours or has a `features` value that isn't a boo
 
 Per-browser data lives in `chrome.storage.local` instead:
 
-- `dismissedRelease`: the release version whose update notice was closed (`update-toast`).
+- `whatsNew`: the version Chrome just updated to, until its note is closed (`update-toast`).
 - `recentImpersonations`: `{ "host": { usedAt, lists: { "<scope>": [{ id, name }] } } }`, the records impersonated per Slate instance, most recent first, at most 30 per list (`impersonate-recents`, with its storage logic in `src/shared/recents-store.js`). The scope is the Impersonate dialog's hidden `type` input (`person`, `application`, ...), so a dialog only offers records of its own kind. A record is added when Impersonate is pressed, with its name from the lookup's dropdown item (`.suggest_item[data-id]`). `usedAt` is set when Impersonate is pressed or a recent is clicked. A host whose `usedAt` is more than 30 days old is deleted by `sweep()`, which runs when the feature starts on a page and, in `background.js`, on browser startup, on install or update, and on a daily `chrome.alarms` alarm (whether the feature is on or not).
   - Only the id and name are stored, because each Slate instance chooses what its lookup dropdown shows (Ref, Major, Term, maybe more) and the markup has no field names to filter by. Once a row is visible (`IntersectionObserver`), the feature searches the dialog's own lookup service (the `service` of its inline `new Suggest({...})` script, same origin only) for the stored name, takes the result with the stored id, and shows its `data` lines as text, at most 4 requests at a time, each aborted after 10 s. Results stay in memory for the page load; a record whose dropdown item was seen on the page needs no request. If Slate returns a different name, the row shows it and the stored name is updated. A record the search doesn't find shows its name only.
   - Versions up to 0.1.25 stored `impersonateRecents` (`{ "host": { "<scope>": [{ id, name, lines }] } }`, no cap). `sweep()` moves it to `recentImpersonations` without the `lines`, keeping the 30 most recent per list with `usedAt` set to the time of the move, then removes the old key.
@@ -321,8 +300,9 @@ Work happens on `dev`. To release:
 2. Merge `dev` into `main`.
 3. Push both.
 
-On a push to `main`, the Release workflow checks whether `v<version>` exists. If it doesn't, the workflow runs the tests, zips `manifest.json`, `icons/`, `src/` and `updater/`, tags the commit and publishes a GitHub Release with the zip.
+On a push to `main`, the Release workflow checks whether `v<version>` exists. If it doesn't, the workflow runs the tests, zips `manifest.json`, `icons/` and `src/`, uploads the zip to the Chrome Web Store and submits it for review, then tags the commit and publishes a GitHub Release with the zip and generated notes (where the *What's new note* links).
 
-- A push to `main` without a version bump releases nothing.
-- If the tests fail, nothing is released. Fix them and push again.
-- Installed copies see the update notice once the release exists.
+- A push to `main` without a version bump releases nothing. The store also refuses an upload whose version isn't higher than the last one.
+- If the tests or the store upload fail, nothing is tagged. Fix it and push again. If the upload went through but submitting it failed, submit it from the Developer Dashboard instead: the same version can't be uploaded twice.
+- Chrome updates installed copies once the store approves the version, which can take a few days.
+- The store steps need the secret `CWS_SERVICE_ACCOUNT_KEY` (a service account's JSON key, with the account added in the Developer Dashboard under **Account**) and the variables `CWS_PUBLISHER_ID` and `CWS_ITEM_ID`. Without `CWS_ITEM_ID` they're skipped and only the GitHub Release is made. The store's API can't create a listing, so the first version is uploaded by hand in the Developer Dashboard.
