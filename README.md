@@ -17,6 +17,13 @@ The store version is a separate extension, so it starts with the default setting
 1. Before you remove the old copy, open its popup, click **Settings**, and under **Export settings** click **Download file**.
 2. Install the store version, then import the file (see Move your settings).
 3. On `chrome://extensions`, remove the old copy. Its card says **Unpacked extension**.
+4. If you used **Update now** in the old copy, remove its updater. Open PowerShell and run:
+
+   ```powershell
+   irm https://raw.githubusercontent.com/WaybetterMarketing/slate-helper-browser-ext/main/updater/uninstall.ps1 | iex
+   ```
+
+   It's safe to run even if the updater was never installed. You can then delete the old copy's folder (`%USERPROFILE%\Slate Helper` if you used the PowerShell install).
 
 ## Update
 
