@@ -10,6 +10,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true; // respond asynchronously
   }
   if (msg?.type === 'slate-helper:inject' && sender.tab?.id != null) injectVendor(sender, msg.name);
+  // From the second-copy note: pages can't open chrome:// URLs themselves.
+  if (msg?.type === 'slate-helper:open-extensions') chrome.tabs.create({ url: 'chrome://extensions/' });
 });
 
 // --- Toolbar icon --------------------------------------------------------------

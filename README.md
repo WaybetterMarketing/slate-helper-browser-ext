@@ -16,7 +16,7 @@ The store version is a separate extension, so it starts with the default setting
 
 1. Before you remove the old copy, open its popup, click **Settings**, and under **Export settings** click **Download file**.
 2. Install the store version, then import the file (see Move your settings).
-3. On `chrome://extensions`, remove the old copy. Its card says **Unpacked extension**.
+3. On `chrome://extensions`, remove the old copy. Its card says **Unpacked extension**. Until you do, Slate pages show a note reminding you.
 4. If you used **Update now** in the old copy, remove its updater. Open PowerShell and run:
 
    ```powershell
@@ -99,6 +99,7 @@ In an editor's **Source view**. The tab is split into **Toolbar buttons**, **Col
 | Feature | What it does |
 |---|---|
 | What's new note | After Slate Helper updates, shows a note once with a link to what changed |
+| Second copy warning | If an old copy of Slate Helper is still running next to this one, shows a note with a button that opens the **Extensions** page so you can remove it |
 
 ## Development
 

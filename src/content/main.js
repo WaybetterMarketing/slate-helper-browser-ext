@@ -67,6 +67,24 @@
   if (!active) return;
 
   chrome.runtime.sendMessage({ type: 'slate-helper:dev-check' }).catch(() => {});
+
+  // Another copy of the extension on this page (say an old unpacked one next
+  // to the Web Store build) hands off to the page the same way: it sets
+  // data-slate-helper-config and fires slate-helper:activate. Either one not
+  // from this copy means there are two (second-copy shows a note).
+  let activating = false;
+  let otherCopy = document.documentElement.hasAttribute('data-slate-helper-config');
+  const otherCopyCallbacks = [];
+  const foundOtherCopy = () => {
+    otherCopy = true;
+    otherCopyCallbacks.splice(0).forEach((cb) => cb());
+  };
+  /** Calls cb once if another copy of Slate Helper runs on this page. */
+  SH.onOtherCopy = (cb) => {
+    if (otherCopy) cb();
+    else otherCopyCallbacks.push(cb);
+  };
+  document.addEventListener('slate-helper:activate', () => { if (!activating) foundOtherCopy(); });
   document.documentElement.classList.add('slate-helper-active', `slate-helper-area-${detection.area}`);
 
   // Page features ask for big libraries on demand (SHP.load in runtime.js);
@@ -105,7 +123,9 @@
     enabled: pageEnabled,
     options: optionValues,
   }));
+  activating = true;
   document.dispatchEvent(new CustomEvent('slate-helper:activate'));
+  activating = false;
   features.forEach((info) => { if (pageEnabled.includes(info.id)) info.running = true; });
 
   SH.features.forEach((feature, i) => {
