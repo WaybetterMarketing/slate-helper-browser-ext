@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-Text to paste into the Developer Dashboard for Waybetter Slate Helper, by tab. Keep it in step with `manifest.json`, `README.md` and `docs/privacy.html` when features or permissions change.
+Text to paste into the Developer Dashboard for Waybetter Slate Helper, by tab. Keep it in step with `manifest.json`, `README.md` and `docs/privacy.md` when features or permissions change.
 
 ## Store listing
 
@@ -82,7 +82,7 @@ None of it leaves the user's browser. Tick all three certifications: the data is
 
 **Homepage URL** (Store listing tab, optional): https://waybettermarketing.github.io/slate-helper-browser-ext/
 
-Both are the GitHub Pages site in `docs/`. They work once Pages is turned on for the repository (**Settings → Pages**, deploy from a branch, `/docs` folder) and the branch it deploys from has `docs/`.
+Both are the GitHub Pages site in `docs/`, where Pages turns `index.md` and `privacy.md` into those pages. They work once Pages is turned on for the repository (**Settings → Pages**, deploy from a branch, `/docs` folder) and the branch it deploys from has `docs/`.
 
 ## Distribution
 
