@@ -73,8 +73,8 @@
         "src/content/features/portal-insert-block.js",
         "src/content/features/record-copy-number.js",
         "src/content/features/update-toast.js",
-        "src/content/features/second-copy.js",
         "src/content/page-features.js",
+        "src/content/second-copy.js",
         "src/content/main.js"
       ],
       "run_at": "document_idle"

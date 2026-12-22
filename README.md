@@ -99,7 +99,6 @@ In an editor's **Source view**. The tab is split into **Toolbar buttons**, **Col
 | Feature | What it does |
 |---|---|
 | What's new note | After Slate Helper updates, shows a note once with a link to what changed |
-| Second copy warning | If an old copy of Slate Helper is still running next to this one, shows a note with a button that opens the **Extensions** page so you can remove it |
 
 ## Development
 

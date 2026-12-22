@@ -1,5 +1,6 @@
 // In the Chrome Web Store build, a note when another copy of Slate Helper runs
-// on the same page (main.js, SH.onOtherCopy): usually the old unpacked copy
+// on the same page (main.js finds it and calls SH.warnSecondCopy). Always on,
+// not a feature with a popup toggle. Usually it's the old unpacked copy
 // people loaded before the store. Both copies run every feature, so things
 // happen twice. The store build can't see or switch off other extensions
 // without the management permission, so the note asks the person to remove it
@@ -62,21 +63,12 @@
     document.body.appendChild(note);
   };
 
-  SH.registerFeature({
-    id: 'second-copy',
-    group: 'Extension',
-    name: 'Second copy warning',
-    description: 'Warns when an old copy of Slate Helper runs next to this one, and helps you remove it.',
-    defaultEnabled: true,
-    areas: '*',
-    init() {
-      // Chrome adds update_url to the manifest of store installs only.
-      if (!('update_url' in chrome.runtime.getManifest())) return;
-      SH.onOtherCopy(async () => {
-        const { [SNOOZE_KEY]: until } = await chrome.storage.local.get(SNOOZE_KEY);
-        if (until && Date.now() < until) return;
-        show();
-      });
-    },
-  });
+  /** Shows the note, unless this is an unpacked copy or Not now is in effect. */
+  SH.warnSecondCopy = async () => {
+    // Chrome adds update_url to the manifest of store installs only.
+    if (!('update_url' in chrome.runtime.getManifest())) return;
+    const { [SNOOZE_KEY]: until } = await chrome.storage.local.get(SNOOZE_KEY);
+    if (until && Date.now() < until) return;
+    show();
+  };
 })();

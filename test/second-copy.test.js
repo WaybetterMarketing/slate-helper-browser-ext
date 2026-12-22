@@ -16,8 +16,8 @@ const run = async ({ store = true, local = {} } = {}) => {
     },
   };
   delete globalThis.SlateHelper;
-  loadScripts('src/content/core.js', 'src/content/detect.js', 'src/content/features/second-copy.js',
-    'src/content/page-features.js', 'src/content/main.js');
+  loadScripts('src/content/core.js', 'src/content/detect.js', 'src/content/page-features.js',
+    'src/content/second-copy.js', 'src/content/main.js');
   await sleep(0);
   await sleep(0);
   await sleep(0);

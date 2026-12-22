@@ -71,19 +71,15 @@
   // Another copy of the extension on this page (say an old unpacked one next
   // to the Web Store build) hands off to the page the same way: it sets
   // data-slate-helper-config and fires slate-helper:activate. Either one not
-  // from this copy means there are two (second-copy shows a note).
+  // from this copy means there are two (second-copy.js shows a note, once).
   let activating = false;
-  let otherCopy = document.documentElement.hasAttribute('data-slate-helper-config');
-  const otherCopyCallbacks = [];
+  let warned = false;
   const foundOtherCopy = () => {
-    otherCopy = true;
-    otherCopyCallbacks.splice(0).forEach((cb) => cb());
+    if (warned) return;
+    warned = true;
+    SH.warnSecondCopy().catch(() => {});
   };
-  /** Calls cb once if another copy of Slate Helper runs on this page. */
-  SH.onOtherCopy = (cb) => {
-    if (otherCopy) cb();
-    else otherCopyCallbacks.push(cb);
-  };
+  if (document.documentElement.hasAttribute('data-slate-helper-config')) foundOtherCopy();
   document.addEventListener('slate-helper:activate', () => { if (!activating) foundOtherCopy(); });
   document.documentElement.classList.add('slate-helper-active', `slate-helper-area-${detection.area}`);
 
