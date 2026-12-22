@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-Text to paste into the Developer Dashboard for Waybetter Slate Helper, by tab. Keep it in step with `manifest.json`, `README.md` and `PRIVACY.md` when features or permissions change.
+Text to paste into the Developer Dashboard for Waybetter Slate Helper, by tab. Keep it in step with `manifest.json`, `README.md` and `docs/privacy.html` when features or permissions change.
 
 ## Store listing
 
@@ -78,9 +78,11 @@ Text to paste into the Developer Dashboard for Waybetter Slate Helper, by tab. K
 
 None of it leaves the user's browser. Tick all three certifications: the data isn't sold to third parties, isn't used or transferred for purposes unrelated to the single purpose, and isn't used to determine creditworthiness or for lending.
 
-**Privacy policy URL:** https://github.com/WaybetterMarketing/slate-helper-browser-ext/blob/main/PRIVACY.md
+**Privacy policy URL:** https://waybettermarketing.github.io/slate-helper-browser-ext/privacy.html
 
-This works once `PRIVACY.md` is on `main` and the repository is public. If the repository is private, host the policy somewhere public instead, since reviewers have to be able to open it.
+**Homepage URL** (Store listing tab, optional): https://waybettermarketing.github.io/slate-helper-browser-ext/
+
+Both are the GitHub Pages site in `docs/`. They work once Pages is turned on for the repository (**Settings → Pages**, deploy from a branch, `/docs` folder) and the branch it deploys from has `docs/`.
 
 ## Distribution
 
