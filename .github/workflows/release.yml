@@ -100,7 +100,8 @@ jobs:
           curl -sS --fail-with-body -X POST -H "$auth" -H "Content-Type: application/json" -d '{}' "${api}/v2/${ITEM}:publish"
 
       # The notes are the commit messages (first lines) since the newest
-      # earlier release tag, oldest first, without merge commits.
+      # earlier release tag, oldest first, without merge commits, then a
+      # Full Changelog link comparing the two tags.
       - name: Publish the GitHub release
         if: steps.version.outputs.new == 'true'
         env:
@@ -110,6 +111,11 @@ jobs:
           previous=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
           range=${previous:+${previous}..}HEAD
           git log "$range" --no-merges --reverse --pretty='- %s' > dist/notes.md
+          if [ -n "$previous" ]; then
+            compare="${previous}...v${VERSION}"
+            printf '\n**Full Changelog**: [%s](%s/%s/compare/%s)\n' \
+              "$compare" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$compare" >> dist/notes.md
+          fi
           cat dist/notes.md
           gh release create "v${VERSION}" "dist/slate-helper-${VERSION}.zip" \
             --target "${GITHUB_SHA}" --title "Slate Helper ${VERSION}" --notes-file dist/notes.md

@@ -303,7 +303,7 @@ Work happens on `dev`. To release:
 2. Merge `dev` into `main`.
 3. Push both.
 
-On a push to `main`, the Release workflow checks whether `v<version>` exists. If it doesn't, the workflow runs the tests, zips `manifest.json`, `icons/` and `src/`, uploads the zip to the Chrome Web Store and submits it for review, then tags the commit and publishes a GitHub Release with the zip (where the *What's new note* links). Its notes are the first lines of the commit messages since the previous `v*` tag, oldest first, as a list (merge commits left out), so write commit subjects people can read.
+On a push to `main`, the Release workflow checks whether `v<version>` exists. If it doesn't, the workflow runs the tests, zips `manifest.json`, `icons/` and `src/`, uploads the zip to the Chrome Web Store and submits it for review, then tags the commit and publishes a GitHub Release with the zip (where the *What's new note* links). Its notes are the first lines of the commit messages since the previous `v*` tag, oldest first, as a list (merge commits left out), then a **Full Changelog** link comparing the previous tag with this one.
 
 - A push to `main` without a version bump releases nothing. The store also refuses an upload whose version isn't higher than the last one.
 - If the tests or the store upload fail, nothing is tagged. Fix it and push again. If the upload went through but submitting it failed, submit it from the Developer Dashboard instead: the same version can't be uploaded twice.
