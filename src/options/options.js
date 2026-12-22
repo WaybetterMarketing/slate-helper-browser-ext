@@ -98,6 +98,7 @@
   const closeReview = () => {
     pending = null;
     $('import-review').hidden = true;
+    $('import').hidden = false; // one step at a time: choose, then confirm
     $('import-file').value = '';
   };
 
@@ -122,10 +123,12 @@
       parsed.exportedAt && !Number.isNaN(parsed.exportedAt.getTime()) && parsed.exportedAt.toLocaleDateString(undefined, { dateStyle: 'medium' }),
     ].filter(Boolean).join(' on ');
     const contents = `${plural(Object.keys(settings.features).length, 'feature setting', 'feature settings')} and ${plural(Object.keys(settings.siteOverrides).length, 'site choice', 'site choices')}`;
-    $('import-summary').textContent = sameSettings(settings, current)
-      ? `${file.name}${from ? ` (exported from ${from})` : ''} has ${contents}. They match your current settings.`
-      : `${file.name}${from ? ` (exported from ${from})` : ''} has ${contents}. Importing replaces your current settings.`;
+    $('import-file-name').textContent = file.name;
+    $('import-summary').textContent = `${from ? `Exported from ${from}. ` : ''}It has ${contents}. ${sameSettings(settings, current)
+      ? 'They match your current settings.'
+      : 'They will replace your current settings.'}`;
     pending = settings;
+    $('import').hidden = true;
     $('import-review').hidden = false;
     $('import-confirm').focus();
   });

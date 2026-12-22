@@ -49,9 +49,9 @@ Every feature starts on. Your settings sync with your browser profile.
 To take your settings to another browser profile or a new install of Slate Helper:
 
 1. In the popup, click **Settings** at the bottom.
-2. Click **Export settings**. This saves `slate-helper-settings.json`.
-3. In the other copy, open **Settings** the same way, click **Import settings** and pick the file.
-4. Check what it says the file holds, then click **Import**. Reload open Slate pages.
+2. Under **Export settings**, click **Download file**. This saves `slate-helper-settings.json`.
+3. In the other copy, open **Settings** the same way. Under **Import settings**, click **Choose file…** and pick the file.
+4. Check what it says the file holds, then click **Replace my settings**. Reload open Slate pages.
 
 Recent impersonations aren't included.
 

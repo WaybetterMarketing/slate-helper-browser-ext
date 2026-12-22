@@ -44,6 +44,16 @@ main .card > p {
   background: var(--accent-soft);
 }
 
+/* The display rules above would otherwise show hidden elements. */
+main [hidden] {
+  display: none;
+}
+
+.review-file {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
 .review-buttons {
   display: flex;
   gap: 8px;

@@ -22,19 +22,20 @@
     <section class="card">
       <h2>Export settings</h2>
       <p>Saves your feature settings and your <strong>This site</strong> choices to a file. Recent impersonations aren't included.</p>
-      <button type="button" id="export" class="btn primary">Export settings</button>
+      <button type="button" id="export" class="btn primary">Download file</button>
     </section>
 
     <section class="card">
       <h2>Import settings</h2>
-      <p>Replaces your settings with the ones in a file you exported.</p>
+      <p>Replaces your settings with the ones in a file you exported. You'll see what's in the file before anything changes.</p>
       <input type="file" id="import-file" accept=".json,application/json" hidden>
-      <button type="button" id="import" class="btn">Import settings</button>
+      <button type="button" id="import" class="btn">Choose file…</button>
 
       <div id="import-review" class="review" hidden>
+        <p class="review-file" id="import-file-name"></p>
         <p id="import-summary"></p>
         <div class="review-buttons">
-          <button type="button" id="import-confirm" class="btn primary">Import</button>
+          <button type="button" id="import-confirm" class="btn primary">Replace my settings</button>
           <button type="button" id="import-cancel" class="btn">Cancel</button>
         </div>
       </div>

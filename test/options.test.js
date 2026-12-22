@@ -66,7 +66,7 @@ describe('settings page', () => {
     expect(file.settings).toEqual({ features: SAVED.features, siteOverrides: SAVED.siteOverrides });
   });
 
-  it('imports an exported file after Import is pressed, keeping debug', async () => {
+  it('imports an exported file only once confirmed, keeping debug', async () => {
     const text = await exportFile();
     stored = { features: { 'instance-badge': true }, siteOverrides: {}, debug: true };
 
@@ -82,8 +82,10 @@ describe('settings page', () => {
   it('writes nothing when the import is cancelled', async () => {
     const text = await exportFile();
     await pick(text);
+    expect(document.getElementById('import').hidden).toBe(true); // one button per step
     document.getElementById('import-cancel').click();
     expect(document.getElementById('import-review').hidden).toBe(true);
+    expect(document.getElementById('import').hidden).toBe(false);
     expect(chrome.storage.sync.set).not.toHaveBeenCalled();
   });
 

@@ -224,7 +224,7 @@ The **Settings** page (`src/options/`, opened from the popup's bottom row or **E
 { app: "slate-helper", version: "0.1.27", exportedAt: "<ISO date>", settings: { features: { ... }, siteOverrides: { ... } } }
 ```
 
-Import refuses a file that isn't ours or has a `features` value that isn't a boolean, string or number, or a `siteOverrides` value that isn't `on` or `off`. Otherwise it shows what the file holds and replaces both keys when **Import** is pressed. `debug` isn't exported and import leaves it alone. Nothing in `chrome.storage.local` is exported: recent impersonations hold student names and IDs, and they expire anyway. Feature keys the installed version doesn't know are kept; they do nothing.
+Import refuses a file that isn't ours or has a `features` value that isn't a boolean, string or number, or a `siteOverrides` value that isn't `on` or `off`. Otherwise it shows what the file holds and replaces both keys when **Replace my settings** is pressed (**Choose file…** is hidden meanwhile, so each step has one button). `debug` isn't exported and import leaves it alone. Nothing in `chrome.storage.local` is exported: recent impersonations hold student names and IDs, and they expire anyway. Feature keys the installed version doesn't know are kept; they do nothing.
 
 Per-browser data lives in `chrome.storage.local` instead:
 
