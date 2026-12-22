@@ -146,6 +146,13 @@ $('check-updates').addEventListener('click', async () => {
   }
 });
 
+// Export and import live on the Settings page (src/options/): a file picker
+// can close the popup.
+$('open-settings').addEventListener('click', () => {
+  chrome.runtime.openOptionsPage();
+  window.close();
+});
+
 (async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (/^https?:/.test(tab.url || '')) $('host').textContent = new URL(tab.url).hostname;

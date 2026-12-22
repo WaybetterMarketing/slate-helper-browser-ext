@@ -23,6 +23,7 @@ describe('manifest.json', () => {
     const files = [
       manifest.background.service_worker,
       manifest.action.default_popup,
+      manifest.options_ui.page,
       ...Object.values(manifest.icons),
       ...Object.values(manifest.action.default_icon),
       ...manifest.content_scripts.flatMap((cs) => [...(cs.js || []), ...(cs.css || [])]),

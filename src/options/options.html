@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>Slate Helper settings</title>
+  <link rel="stylesheet" href="../popup/popup.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="../../icons/icon-48.png" alt="" width="30" height="30">
+      <div class="brand-text">
+        <h1>Slate Helper settings</h1>
+        <div class="host" id="version"></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Export settings</h2>
+      <p>Saves your feature settings and your <strong>This site</strong> choices to a file. Recent impersonations aren't included.</p>
+      <button type="button" id="export" class="btn primary">Export settings</button>
+    </section>
+
+    <section class="card">
+      <h2>Import settings</h2>
+      <p>Replaces your settings with the ones in a file you exported.</p>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+      <button type="button" id="import" class="btn">Import settings</button>
+
+      <div id="import-review" class="review" hidden>
+        <p id="import-summary"></p>
+        <div class="review-buttons">
+          <button type="button" id="import-confirm" class="btn primary">Import</button>
+          <button type="button" id="import-cancel" class="btn">Cancel</button>
+        </div>
+      </div>
+      <p id="import-result" class="result" role="status"></p>
+    </section>
+  </main>
+
+  <script src="options.js"></script>
+</body>
+</html>

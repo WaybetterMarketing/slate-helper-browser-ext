@@ -34,6 +34,7 @@ src/
     features/                  features that use CKEditor / CodeMirror / FW
     boot.js                    starts the page runtime (loads last)
   popup/                       status, per-site override, feature toggles (a tab per group)
+  options/                     Settings page (the options page): settings export and import
   vendor/source-tools.js       generated bundle of the HTML/CSS language tools, loaded on demand
   vendor/js-tools.js           generated bundle of the JavaScript language service, loaded on demand
   vendor/format-tools.js       generated bundle of Prettier and its Liquid plugin, loaded on demand
@@ -216,6 +217,14 @@ Settings live in `chrome.storage.sync`, so they follow the browser profile:
 ```js
 { siteOverrides: { "host": "on" | "off" }, features: { "id": true | false, "id.option": true | false | "choice value" | "text" }, debug: false }
 ```
+
+The **Settings** page (`src/options/`, opened from the popup's bottom row or **Extension options** in Chrome) exports `features` and `siteOverrides` to `slate-helper-settings.json` and imports them again. It's how settings move to a copy with a different extension ID (for example from an unpacked install to the Chrome Web Store build), since `chrome.storage.sync` belongs to the ID. It lives on its own page because a file picker can close the popup. The file:
+
+```js
+{ app: "slate-helper", version: "0.1.27", exportedAt: "<ISO date>", settings: { features: { ... }, siteOverrides: { ... } } }
+```
+
+Import refuses a file that isn't ours or has a `features` value that isn't a boolean, string or number, or a `siteOverrides` value that isn't `on` or `off`. Otherwise it shows what the file holds and replaces both keys when **Import** is pressed. `debug` isn't exported and import leaves it alone. Nothing in `chrome.storage.local` is exported: recent impersonations hold student names and IDs, and they expire anyway. Feature keys the installed version doesn't know are kept; they do nothing.
 
 Per-browser data lives in `chrome.storage.local` instead:
 
