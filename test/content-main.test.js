@@ -15,7 +15,7 @@ const stubChrome = (stored = {}) => {
 const run = async (stored) => {
   stubChrome(stored);
   delete globalThis.SlateHelper;
-  loadScripts('src/content/core.js', 'src/content/detect.js', 'src/content/page-features.js', 'src/content/main.js');
+  loadScripts('src/content/core.js', 'src/content/detect.js', 'src/content/page-features.js', 'src/content/second-copy.js', 'src/content/main.js');
   await sleep(0);
   await sleep(0);
   return globalThis.SlateHelper.state;
